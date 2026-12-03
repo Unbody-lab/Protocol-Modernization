@@ -3407,11 +3407,11 @@ for (const bot of bots) {
       bot.laserCharge = 0;
       bot.reloading = bot.reloadTime;
     }
-  }
+    // ✅ Эти строки теперь внутри if
     bot.laserFiring = false;
     bot.laserCharge = Math.max(0, (bot.laserCharge || 0) - dt * 2);
   }
-}
+} // ✅ Одна скобка закрывает for, лишняя удалена
   if ((keys['Space'] || mouse.rightDown) && player.ult >= 100 && !player.ultActive && player.alive && player.stun <= 0) activateUlt(player);
 
   player.attackCd = Math.max(0, player.attackCd - dt); player.swing = Math.max(0, player.swing - dt);
