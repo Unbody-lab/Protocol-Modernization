@@ -2860,6 +2860,57 @@ function addKillFeed(killer, victim) {
 function tryAttack(h, dt = 0.016) {
   if (h.attackCd > 0 || !h.alive || h.ultActive || h.stun > 0) return;
 
+  // === ОСОБАЯ ЛОГИКА ДМИТРИЯ (Ближний бой и лазер) ===
+  if (h.type === 'Dmitry') {
+    const enemies = getAllEnemies(h);
+    let mt = null, bm = 90;
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const d = Math.hypot(h.x - e.x, h.y - e.y);
+      if (d < bm) { bm = d; mt = e; }
+    }
+
+    // Ближний бой щупальцами
+    if (mt) {
+      h.attackCd = 0.7; h.swing = 0.3;
+      damage(mt, h.dmg * 1.8, h);
+      const ang = Math.atan2(mt.y - h.y, mt.x - h.x);
+      mt.kbx = Math.cos(ang) * 280; mt.kby = Math.sin(ang) * 280;
+      spawnHitParticles(mt.x, mt.y, '#a8b8c8', 14);
+      return;
+    }
+
+    // Лазер (управление для игрока. Боты управляются в updateBot)
+    if (h.isPlayer) {
+      if (h.reloading <= 0) {
+        if (mouse.down) {
+          h.laserFiring = true;
+          h.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (h.laserCharge || 0) + dt);
+        } else if (h.laserFiring && h.laserCharge > 0.3) {
+          // Выстрел при отпускании мыши
+          const chargeMult = 1 + (h.laserCharge / DMITRY_LASER_MAX_CHARGE) * 2;
+          const ex = h.x + Math.cos(h.aim) * 900;
+          const ey = h.y + Math.sin(h.aim) * 900;
+          for (const e of enemies) {
+            if (!e.alive) continue;
+            if (pointSegDist(e.x, e.y, h.x, h.y, ex, ey) < e.r + 10) {
+              damage(e, h.dmg * 0.5 * chargeMult * 3, h);
+            }
+          }
+          spawnHitParticles(ex, ey, h.skin === 'eggnuts' ? '#ffffff' : '#ef4444', 15);
+          h.laserFiring = false;
+          h.laserCharge = 0;
+          h.reloading = h.reloadTime; // Уходим на перезарядку ТОЛЬКО после выстрела
+        } else {
+          h.laserFiring = false;
+          h.laserCharge = Math.max(0, (h.laserCharge || 0) - dt * 3);
+        }
+      }
+      return;
+    }
+  }
+
+  // === ОБЫЧНЫЕ АТАКИ (Витя, Леша, Фиалка и т.д.) ===
   const enemies = getAllEnemies(h);
   let target = null, best = Infinity;
   
@@ -2902,32 +2953,7 @@ function tryAttack(h, dt = 0.016) {
     return;
   }
 
-  // Дмитрий — ближний бой щупальцами + зарядка лазера
-  if (h.type === 'Dmitry') {
-    const enemies2 = getAllEnemies(h);
-    let mt = null, bm = 90;
-    for (const e of enemies2) {
-      if (!e.alive) continue;
-      const d = Math.hypot(h.x - e.x, h.y - e.y);
-      if (d < bm) { bm = d; mt = e; }
-    }
-    if (mt) {
-      h.attackCd = 0.7; h.swing = 0.3;
-      damage(mt, h.dmg * 1.8, h);
-      const ang = Math.atan2(mt.y - h.y, mt.x - h.x);
-      mt.kbx = Math.cos(ang) * 280; mt.kby = Math.sin(ang) * 280;
-      spawnHitParticles(mt.x, mt.y, '#a8b8c8', 14);
-      return;
-    }
-    // Зарядка лазера (без расхода патронов)
-    if (h.reloading <= 0) {
-      h.laserFiring = true;
-      h.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (h.laserCharge || 0) + dt);
-    }
-    return;
-  }
-
-  // Проверка патронов для остальных
+  // Проверка патронов
   if (h.ammo <= 0) {
     if (h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
     return;
@@ -3056,7 +3082,6 @@ function damage(target, amount, source, isPoison) {
 
 function updateBot(bot, dt) {
   if (bot.eliminated) return;
-   if (bot.type === 'Dmitry' && bot.reloading <= 0 && !bot.ultActive) bot.laserFiring = false;
 
   if (!bot.alive) {
     bot.respawn -= dt;
@@ -3069,9 +3094,39 @@ function updateBot(bot, dt) {
     return;
   }
 
-if (bot.type === 'Dmitry' && bot.reloading <= 0 && !bot.ultActive) bot.laserFiring = true;
- bot.attackCd = Math.max(0, bot.attackCd - dt);
+  // === ЛОГИКА ЛАЗЕРА ДМИТРИЯ ДЛЯ БОТОВ ===
+  if (bot.type === 'Dmitry' && !bot.ultActive) {
+    if (bot.reloading <= 0) {
+      bot.laserFiring = true;
+      bot.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (bot.laserCharge || 0) + dt);
+      
+      // Если заряд полный — стреляем
+      if (bot.laserCharge >= DMITRY_LASER_MAX_CHARGE) {
+        const chargeMult = 1 + (bot.laserCharge / DMITRY_LASER_MAX_CHARGE) * 2;
+        const ex = bot.x + Math.cos(bot.aim) * 900;
+        const ey = bot.y + Math.sin(bot.aim) * 900;
+        const enemies = getAllEnemies(bot);
+        
+        for (const e of enemies) {
+          if (!e.alive) continue;
+          if (pointSegDist(e.x, e.y, bot.x, bot.y, ex, ey) < e.r + 10) {
+            damage(e, bot.dmg * 0.5 * chargeMult * 3, bot);
+          }
+        }
+        spawnHitParticles(ex, ey, '#ef4444', 15);
+        bot.laserFiring = false;
+        bot.laserCharge = 0;
+        bot.reloading = bot.reloadTime;
+      }
+    } else {
+      bot.laserFiring = false;
+      bot.laserCharge = Math.max(0, (bot.laserCharge || 0) - dt * 3);
+    }
+  }
+
+  bot.attackCd = Math.max(0, bot.attackCd - dt);
   bot.swing = Math.max(0, bot.swing - dt);
+  
   if (bot.reloading > 0) {
     bot.reloading -= dt;
     if (bot.reloading <= 0) { bot.reloading = 0; bot.ammo = bot.maxAmmo; }
@@ -3079,65 +3134,67 @@ if (bot.type === 'Dmitry' && bot.reloading <= 0 && !bot.ultActive) bot.laserFiri
 
   if (bot.stun > 0) { bot.stun -= dt; bot.mvx = 0; bot.mvy = 0; return; }
 
-if (bot.ultActive) {
-  bot.ultTime -= dt;
-  if (bot.type === 'Vitya') {
-    const enemies = getAllEnemies(bot);
-    bot.ultTick = (bot.ultTick || 0) + dt;
-    if (bot.ultTick > 0.1) {
-      bot.ultTick = 0;
+  // === УЛЬТА БОТА ===
+  if (bot.ultActive) {
+    bot.ultTime -= dt;
+    if (bot.type === 'Vitya') {
+      const enemies = getAllEnemies(bot);
+      bot.ultTick = (bot.ultTick || 0) + dt;
+      if (bot.ultTick > 0.1) {
+        bot.ultTick = 0;
+        for (const e of enemies) {
+          if (pointSegDist(e.x, e.y, bot.x, bot.y, bot.x + Math.cos(bot.aim)*1100, bot.y + Math.sin(bot.aim)*1100) < e.r + 11) damage(e, 5 * (bot.dmg/16), bot);
+        }
+      }
+    } else if (bot.type === 'Lesha') {
+      const enemies = getAllEnemies(bot); let target = null, best = Infinity;
+      for (const e of enemies) { if (!e.alive) continue; const d = Math.hypot(bot.x - e.x, bot.y - e.y); if (d < best) { best = d; target = e; } }
+      if (target) {
+        const dx = target.x - bot.x, dy = target.y - bot.y; const d = Math.hypot(dx, dy) || 1;
+        const nx = dx / d, ny = dy / d; let mx = 0, my = 0;
+        if (d > 220 + 60) { mx = nx; my = ny; } else if (d < 220 - 80) { mx = -nx; my = -ny; } else { mx = -ny; my = nx; }
+        const len = Math.hypot(mx, my);
+        if (len > 0.001) { bot.mvx = mx; bot.mvy = my; bot.x += (mx / len) * bot.spd * dt; bot.y += (my / len) * bot.spd * dt; bot.walkPhase += dt * 14; }
+      }
+    } else if (bot.type === 'Fialka') {
+      if (bot.hookTarget && bot.hookTarget.alive) {
+        const ang = Math.atan2(bot.y - bot.hookTarget.y, bot.x - bot.hookTarget.x); const pullSpeed = 600;
+        bot.hookTarget.x += Math.cos(ang) * pullSpeed * dt; bot.hookTarget.y += Math.sin(ang) * pullSpeed * dt;
+        bot.hookX = bot.hookTarget.x; bot.hookY = bot.hookTarget.y;
+        if (Math.hypot(bot.x - bot.hookTarget.x, bot.y - bot.hookTarget.y) < 40) { bot.hookTarget.stun = 2.0; bot.hookTarget = null; }
+      }
+    } else if (bot.type === 'Vasilek') {
+      const enemies = getAllEnemies(bot); let target = null, best = Infinity;
+      for (const e of enemies) { if (!e.alive) continue; const d = Math.hypot(bot.x - e.x, bot.y - e.y); if (d < best) { best = d; target = e; } }
+      if (target) {
+        const dx = target.x - bot.x, dy = target.y - bot.y; const d = Math.hypot(dx, dy) || 1;
+        const nx = dx / d, ny = dy / d; let mx = 0, my = 0;
+        if (d > 220 + 60) { mx = nx; my = ny; } else if (d < 220 - 80) { mx = -nx; my = -ny; } else { mx = -ny; my = nx; }
+        const len = Math.hypot(mx, my);
+        if (len > 0.001) { bot.mvx = mx; bot.mvy = my; bot.x += (mx / len) * bot.spd * dt; bot.y += (my / len) * bot.spd * dt; bot.walkPhase += dt * 14; }
+      }
+      if (bot.healZone) {
+        bot.healZone.x = bot.x;
+        bot.healZone.y = bot.y;
+        for (const e of enemies) {
+          if (Math.hypot(e.x - bot.healZone.x, e.y - bot.healZone.y) < bot.healZone.r) damage(e, 15 * dt * (bot.dmg/6), bot);
+        }
+      }
+    } else if (bot.type === 'L4G250') {
+      bot.spinAngle = (bot.spinAngle || 0) + dt * 18;
+      const enemies = getAllEnemies(bot);
       for (const e of enemies) {
-        if (pointSegDist(e.x, e.y, bot.x, bot.y, bot.x + Math.cos(bot.aim)*1100, bot.y + Math.sin(bot.aim)*1100) < e.r + 11) damage(e, 5 * (bot.dmg/16), bot);
+        if (Math.hypot(e.x - bot.x, e.y - bot.y) < 90) {
+          damage(e, bot.dmg * 0.5 * dt * 10, bot);
+        }
       }
     }
-  } else if (bot.type === 'Lesha') {
-    const enemies = getAllEnemies(bot); let target = null, best = Infinity;
-    for (const e of enemies) { if (!e.alive) continue; const d = Math.hypot(bot.x - e.x, bot.y - e.y); if (d < best) { best = d; target = e; } }
-    if (target) {
-      const dx = target.x - bot.x, dy = target.y - bot.y; const d = Math.hypot(dx, dy) || 1;
-      const nx = dx / d, ny = dy / d; let mx = 0, my = 0;
-      if (d > 220 + 60) { mx = nx; my = ny; } else if (d < 220 - 80) { mx = -nx; my = -ny; } else { mx = -ny; my = nx; }
-      const len = Math.hypot(mx, my);
-      if (len > 0.001) { bot.mvx = mx; bot.mvy = my; bot.x += (mx / len) * bot.spd * dt; bot.y += (my / len) * bot.spd * dt; bot.walkPhase += dt * 14; }
-    }
-  } else if (bot.type === 'Fialka') {
-    if (bot.hookTarget && bot.hookTarget.alive) {
-      const ang = Math.atan2(bot.y - bot.hookTarget.y, bot.x - bot.hookTarget.x); const pullSpeed = 600;
-      bot.hookTarget.x += Math.cos(ang) * pullSpeed * dt; bot.hookTarget.y += Math.sin(ang) * pullSpeed * dt;
-      bot.hookX = bot.hookTarget.x; bot.hookY = bot.hookTarget.y;
-      if (Math.hypot(bot.x - bot.hookTarget.x, bot.y - bot.hookTarget.y) < 40) { bot.hookTarget.stun = 2.0; bot.hookTarget = null; }
-    }
-  } else if (bot.type === 'Vasilek') {
-    const enemies = getAllEnemies(bot); let target = null, best = Infinity;
-    for (const e of enemies) { if (!e.alive) continue; const d = Math.hypot(bot.x - e.x, bot.y - e.y); if (d < best) { best = d; target = e; } }
-    if (target) {
-      const dx = target.x - bot.x, dy = target.y - bot.y; const d = Math.hypot(dx, dy) || 1;
-      const nx = dx / d, ny = dy / d; let mx = 0, my = 0;
-      if (d > 220 + 60) { mx = nx; my = ny; } else if (d < 220 - 80) { mx = -nx; my = -ny; } else { mx = -ny; my = nx; }
-      const len = Math.hypot(mx, my);
-      if (len > 0.001) { bot.mvx = mx; bot.mvy = my; bot.x += (mx / len) * bot.spd * dt; bot.y += (my / len) * bot.spd * dt; bot.walkPhase += dt * 14; }
-    }
-    if (bot.healZone) {
-      bot.healZone.x = bot.x;
-      bot.healZone.y = bot.y;
-      for (const e of enemies) {
-        if (Math.hypot(e.x - bot.healZone.x, e.y - bot.healZone.y) < bot.healZone.r) damage(e, 15 * dt * (bot.dmg/6), bot);
-      }
-    }
+    
+    if (bot.ultTime <= 0) { bot.ultActive = false; bot.healZone = null; bot.spinAngle = 0; }
+    return;
   }
-  if (bot.type === 'L4G250' && bot.ultActive) {
-  bot.spinAngle = (bot.spinAngle || 0) + dt * 18;
-  const enemies = getAllEnemies(bot);
-  for (const e of enemies) {
-    if (Math.hypot(e.x - bot.x, e.y - bot.y) < 90) {
-      damage(e, bot.dmg * 0.5 * dt * 10, bot);
-    }
-  }
-}
-if (bot.ultTime <= 0) { bot.ultActive = false; bot.healZone = null; bot.spinAngle = 0; }
-  return;
-}
 
+  // === ДВИЖЕНИЕ И ПРИЦЕЛИВАНИЕ БОТА ===
   const enemies = getAllEnemies(bot); let target = null, best = Infinity;
   for (const e of enemies) { if (!e.alive) continue; const d = Math.hypot(bot.x - e.x, bot.y - e.y); if (d < best) { best = d; target = e; } }
   if (!target) { bot.mvx = 0; bot.mvy = 0; return; }
@@ -3151,28 +3208,31 @@ if (bot.ultTime <= 0) { bot.ultActive = false; bot.healZone = null; bot.spinAngl
   const dx = target.x - bot.x, dy = target.y - bot.y; const d = Math.hypot(dx, dy) || 1;
   const nx = dx / d, ny = dy / d; let mx = 0, my = 0; const wantDist = 220;
   if (d > wantDist + 60) { mx = nx; my = ny; } else if (d < wantDist - 80) { mx = -nx; my = -ny; } else { mx = -ny; my = nx; }
+  
   for (const r of rocks) {
     const rx = bot.x - r.x, ry = bot.y - r.y; const rd = Math.hypot(rx, ry); const safe = r.r + bot.r + 34;
     if (rd < safe && rd > 0.01) { mx += (rx / rd) * 1.6; my += (ry / rd) * 1.6; }
   }
+  
   const len = Math.hypot(mx, my);
   if (len > 0.001) { bot.mvx = mx; bot.mvy = my; bot.x += (mx / len) * bot.spd * dt; bot.y += (my / len) * bot.spd * dt; bot.walkPhase += dt * 14; } else { bot.mvx = 0; bot.mvy = 0; bot.walkPhase = 0; }
   bot.x = clamp(bot.x, 20, WORLD_W - 20); bot.y = clamp(bot.y, 20, WORLD_H - 20);
 
- if (d < 720) {
-  if (bot.ult >= 100 && d < 620 && Math.random() < 0.02) activateUlt(bot);
-  else {
-    if (bot.type === 'Dmitry' && d < 90) {
-      bot.attackCd = 0.7; bot.swing = 0.3;
-      damage(target, bot.dmg * 1.8, bot);
-      const ang = Math.atan2(target.y - bot.y, target.x - bot.x);
-      target.kbx = Math.cos(ang) * 280; target.kby = Math.sin(ang) * 280;
-      spawnHitParticles(target.x, target.y, '#a8b8c8', 14);
-    } else {
-      tryAttack(bot, dt);
+  // === АТАКА БОТА ===
+  if (d < 720) {
+    if (bot.ult >= 100 && d < 620 && Math.random() < 0.02) activateUlt(bot);
+    else {
+      if (bot.type === 'Dmitry' && d < 90) {
+        bot.attackCd = 0.7; bot.swing = 0.3;
+        damage(target, bot.dmg * 1.8, bot);
+        const ang = Math.atan2(target.y - bot.y, target.x - bot.x);
+        target.kbx = Math.cos(ang) * 280; target.kby = Math.sin(ang) * 280;
+        spawnHitParticles(target.x, target.y, '#a8b8c8', 14);
+      } else {
+        tryAttack(bot, dt);
+      }
     }
   }
-}
 } // ← ЭТА СКОБКА ЗАКРЫВАЕТ updateBot! Если её нет — update «проваливается» внутрь
 
 function finishBattle(isWin, reason) {
@@ -3247,6 +3307,7 @@ function update(dt) {
   
   if (!player.ultActive && player.alive && player.stun <= 0) player.aim = Math.atan2(mwy - player.y, mwx - player.x);
 
+  // === ДВИЖЕНИЕ И СОСТОЯНИЕ ИГРОКА ===
   if (!player.alive) {
     player.respawn -= dt;
     if (player.respawn <= 0 && currentMode !== 'Останется только один') {
@@ -3305,16 +3366,15 @@ function update(dt) {
        }
     } else if (player.type === 'Artem') {
        // Стоит на месте
+    } else if (player.type === 'L4G250') {
+       player.spinAngle = (player.spinAngle || 0) + dt * 18;
+       const enemies = getAllEnemies(player);
+       for (const e of enemies) {
+         if (Math.hypot(e.x - player.x, e.y - player.y) < 90) {
+           damage(e, player.dmg * 0.5 * dt * 10, player);
+         }
+       }
     }
-   else if (player.type === 'L4G250') {
-  player.spinAngle = (player.spinAngle || 0) + dt * 18;
-  const enemies = getAllEnemies(player);
-  for (const e of enemies) {
-    if (Math.hypot(e.x - player.x, e.y - player.y) < 90) {
-      damage(e, player.dmg * 0.5 * dt * 10, player);
-    }
-  }
-}
     if (player.ultTime <= 0) { player.ultActive = false; player.healZone = null; }
     
   } else {
@@ -3330,6 +3390,7 @@ function update(dt) {
     } else player.walkPhase = 0;
   }
 
+  // === БАФФЫ И ЭФФЕКТЫ ===
   if (player.buffEnergy > 0) player.buffEnergy -= dt;
   if (player.buffBattery > 0) player.buffBattery -= dt;
   if (player.buffDiamond > 0) player.buffDiamond -= dt;
@@ -3343,6 +3404,7 @@ function update(dt) {
     if (player.stepTimer > 0.4) { playSound('step'); player.stepTimer = 0; }
   }
 
+  // === ПОДБОР ПРЕДМЕТОВ ===
   for (const p of pickups) {
     if (!p.active) continue;
     if (player.alive && Math.hypot(player.x - p.x, player.y - p.y) < player.r + p.r) {
@@ -3366,67 +3428,16 @@ function update(dt) {
     }
   }
 
-  if (mouse.down && player.alive && player.stun <= 0) tryAttack(player, dt);
-// Лазер Дмитрия — зарядка и выстрел
-if (player.type === 'Dmitry' && player.alive && player.stun <= 0 && !player.ultActive) {
-  if (mouse.down && player.reloading <= 0) {
-    player.laserFiring = true;
-    player.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (player.laserCharge || 0) + dt);
-  } else {
-    // Выстрел при отпускании
-    if (player.laserFiring && player.laserCharge > 0.3) {
-      const chargeMult = 1 + (player.laserCharge / DMITRY_LASER_MAX_CHARGE) * 2;
-      const enemies = getAllEnemies(player);
-      const ex = player.x + Math.cos(player.aim) * 900;
-      const ey = player.y + Math.sin(player.aim) * 900;
-      for (const e of enemies) {
-        if (!e.alive) continue;
-        if (pointSegDist(e.x, e.y, player.x, player.y, ex, ey) < e.r + 10) {
-          damage(e, player.dmg * 0.5 * chargeMult * 3, player);
-        }
-      }
-      spawnHitParticles(ex, ey, player.skin === 'eggnuts' ? '#ffffff' : '#ef4444', 15);
-    }
-    player.laserFiring = false;
-    player.laserCharge = Math.max(0, (player.laserCharge || 0) - dt * 3);
-    if (player.laserCharge <= 0 && !player.laserFiring) {
-      player.reloading = player.reloadTime;
-    }
+  // === АТАКА ИГРОКА (Включая лазер Дмитрия) ===
+  // Вызываем tryAttack безусловно, если игрок жив. 
+  // Внутри tryAttack уже есть проверки на mouse.down для зарядки и на отпускание для выстрела.
+  if (player.alive && player.stun <= 0) {
+    tryAttack(player, dt);
   }
-} else if (player.type === 'Dmitry') {
-  player.laserFiring = false;
-  player.laserCharge = Math.max(0, (player.laserCharge || 0) - dt * 3);
-}
-// Аналогично для ботов-Дмитриев
-// Боты-Дмитрии — зарядка и выстрел
-for (const bot of bots) {
-  if (bot.type === 'Dmitry' && bot.alive && !bot.ultActive) {
-    if (bot.laserFiring && bot.reloading <= 0) {
-      bot.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (bot.laserCharge || 0) + dt);
-    } else if (bot.laserFiring && bot.laserCharge > 0.3) {
-      const chargeMult = 1 + ((bot.laserCharge || 0) / DMITRY_LASER_MAX_CHARGE) * 2;
-      const enemies = getAllEnemies(bot);
-      const ex = bot.x + Math.cos(bot.aim) * 900;
-      const ey = bot.y + Math.sin(bot.aim) * 900;
-      for (const e of enemies) {
-        if (!e.alive) continue;
-        if (pointSegDist(e.x, e.y, bot.x, bot.y, ex, ey) < e.r + 10) {
-          damage(e, bot.dmg * 0.5 * chargeMult * 3, bot);
-        }
-      }
-      spawnHitParticles(ex, ey, '#ef4444', 15);
-      bot.laserFiring = false;
-      bot.laserCharge = 0;
-      bot.reloading = bot.reloadTime;
-    }
-    // ✅ Эти строки теперь внутри if
-    bot.laserFiring = false;
-    bot.laserCharge = Math.max(0, (bot.laserCharge || 0) - dt * 2);
-  }
-} // ✅ Одна скобка закрывает for, лишняя удалена
-  if ((keys['Space'] || mouse.rightDown) && player.ult >= 100 && !player.ultActive && player.alive && player.stun <= 0) activateUlt(player);
 
-  player.attackCd = Math.max(0, player.attackCd - dt); player.swing = Math.max(0, player.swing - dt);
+  // === КУЛДАУНЫ И ПЕРЕЗАРЯДКА ИГРОКА ===
+  player.attackCd = Math.max(0, player.attackCd - dt); 
+  player.swing = Math.max(0, player.swing - dt);
   
   if (player.reloading > 0) { 
     const reloadMult = player.buffBattery > 0 ? 2.0 : 1.0;
@@ -3438,6 +3449,7 @@ for (const bot of bots) {
     if (player.poisonTick > 0.5) { player.poisonTick = 0; damage(player, 3, null); spawnHitParticles(player.x, player.y, '#5cff5c', 3); }
   }
 
+  // === ОБНОВЛЕНИЕ БОТОВ ===
   for (const bot of bots) {
     updateBot(bot, dt);
     if (bot.poison > 0) {
@@ -3445,38 +3457,45 @@ for (const bot of bots) {
       if (bot.poisonTick > 0.5) { bot.poisonTick = 0; damage(bot, 3, null); spawnHitParticles(bot.x, bot.y, '#5cff5c', 3); }
     }
   }
-// Клешни Дмитрия: лечение, щит, уничтожение
-for (const h of [player, ...bots]) {
-  if (!h.claw) continue;
-  if (!h.alive) { h.claw = null; continue; }
-  h.claw.pulseTimer += dt;
-  if (h.claw.pulseTimer >= 0.5) {
-    h.claw.pulseTimer = 0;
-    if (Math.hypot(h.x - h.claw.x, h.y - h.claw.y) < 240) {
-      if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + 12);
-      h.buffDiamond = Math.max(h.buffDiamond, 1.0);
+
+  // === УЛЬТА ИГРОКА ===
+  if ((keys['Space'] || mouse.rightDown) && player.ult >= 100 && !player.ultActive && player.alive && player.stun <= 0) activateUlt(player);
+
+  // === КЛЕШНИ ДМИТРИЯ ===
+  for (const h of [player, ...bots]) {
+    if (!h.claw) continue;
+    if (!h.alive) { h.claw = null; continue; }
+    h.claw.pulseTimer += dt;
+    if (h.claw.pulseTimer >= 0.5) {
+      h.claw.pulseTimer = 0;
+      if (Math.hypot(h.x - h.claw.x, h.y - h.claw.y) < 240) {
+        if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + 12);
+        h.buffDiamond = Math.max(h.buffDiamond, 1.0);
+      }
+    }
+    if (h.claw.hp <= 0) {
+      spawnHitParticles(h.claw.x, h.claw.y, '#a8b8c8', 25);
+      h.claw = null;
     }
   }
-  if (h.claw.hp <= 0) {
-    spawnHitParticles(h.claw.x, h.claw.y, '#a8b8c8', 25);
-    h.claw = null;
-  }
-} // ← закрывающая скобка for
+
+  // === ПУЛИ И СНАРЯДЫ ===
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
-   // Снаряды попадают по клешням
-let clawHit = false;
-for (const h of [player, ...bots]) {
-  if (!h.claw || h === b.owner) continue;
-  if (Math.hypot(b.x - h.claw.x, b.y - h.claw.y) < h.claw.r + b.r) {
-    h.claw.hp -= b.dmg;
-    spawnHitParticles(b.x, b.y, '#a8b8c8', 6);
-    clawHit = true; break;
-  }
-}
-if (clawHit) { bullets.splice(i, 1); continue; }
     
-   if (b.type === 'homing' || b.type === 'syringe' || b.type === 'glass') {
+    // Снаряды попадают по клешням
+    let clawHit = false;
+    for (const h of [player, ...bots]) {
+      if (!h.claw || h === b.owner) continue;
+      if (Math.hypot(b.x - h.claw.x, b.y - h.claw.y) < h.claw.r + b.r) {
+        h.claw.hp -= b.dmg;
+        spawnHitParticles(b.x, b.y, '#a8b8c8', 6);
+        clawHit = true; break;
+      }
+    }
+    if (clawHit) { bullets.splice(i, 1); continue; }
+    
+    if (b.type === 'homing' || b.type === 'syringe' || b.type === 'glass') {
       b.life -= dt;
       if (b.life <= 0) { bullets.splice(i, 1); continue; }
 
@@ -3518,30 +3537,31 @@ if (clawHit) { bullets.splice(i, 1); continue; }
         b.x += b.vx * dt; b.y += b.vy * dt;
       }
       let hitRock = false;
-for (const r of rocks) { if (Math.hypot(b.x - r.x, b.y - r.y) < r.r + b.r) { hitRock = true; break; } }
-if (hitRock && !b.orbiting) { spawnHitParticles(b.x, b.y, b.color || '#ff66cc', 10); bullets.splice(i, 1); continue; }
-}
-if (b.type === 'megarocket' || b.type === 'megasyringe' || b.type === 'megaglass') {
-  b.life -= dt;
-  b.x += b.vx * dt; b.y += b.vy * dt;
-  b.spawnTimer += dt;
-  if (b.spawnTimer >= 1.5 && b.life > 0) {
-    b.spawnTimer = 0;
-    const enemies = getAllEnemies(b.owner);
-    let childType = 'homing', childColor = '#ff66cc';
-    if (b.type === 'megasyringe') { childType = 'syringe'; childColor = '#5cff5c'; }
-    else if (b.type === 'megaglass') { childType = 'glass'; childColor = '#ffccaa'; }
-    enemies.forEach(e => {
-      const ang = Math.atan2(e.y - b.y, e.x - b.x);
-      bullets.push({ x: b.x, y: b.y, vx: Math.cos(ang)*400, vy: Math.sin(ang)*400, r: 10, dmg: 20, life: 3.0, type: childType, owner: b.owner, color: childColor, target: null, orbitAngle: 0, orbiting: false });
-    });
-    if (enemies.length === 0) {
-      bullets.push({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: 10, dmg: 20, life: 3.0, type: childType, owner: b.owner, color: childColor, target: null, orbitAngle: 0, orbiting: false });
+      for (const r of rocks) { if (Math.hypot(b.x - r.x, b.y - r.y) < r.r + b.r) { hitRock = true; break; } }
+      if (hitRock && !b.orbiting) { spawnHitParticles(b.x, b.y, b.color || '#ff66cc', 10); bullets.splice(i, 1); continue; }
     }
-  }
-  if (b.life <= 0) { bullets.splice(i, 1); }
-  continue;
-}
+    
+    if (b.type === 'megarocket' || b.type === 'megasyringe' || b.type === 'megaglass') {
+      b.life -= dt;
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      b.spawnTimer += dt;
+      if (b.spawnTimer >= 1.5 && b.life > 0) {
+        b.spawnTimer = 0;
+        const enemies = getAllEnemies(b.owner);
+        let childType = 'homing', childColor = '#ff66cc';
+        if (b.type === 'megasyringe') { childType = 'syringe'; childColor = '#5cff5c'; }
+        else if (b.type === 'megaglass') { childType = 'glass'; childColor = '#ffccaa'; }
+        enemies.forEach(e => {
+          const ang = Math.atan2(e.y - b.y, e.x - b.x);
+          bullets.push({ x: b.x, y: b.y, vx: Math.cos(ang)*400, vy: Math.sin(ang)*400, r: 10, dmg: 20, life: 3.0, type: childType, owner: b.owner, color: childColor, target: null, orbitAngle: 0, orbiting: false });
+        });
+        if (enemies.length === 0) {
+          bullets.push({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, r: 10, dmg: 20, life: 3.0, type: childType, owner: b.owner, color: childColor, target: null, orbitAngle: 0, orbiting: false });
+        }
+      }
+      if (b.life <= 0) { bullets.splice(i, 1); }
+      continue;
+    }
 
     if ((b.type === 'big_bomb' || b.type === 'bomb' || b.type === 'volleyball') && !b.exploded) {
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -3624,6 +3644,7 @@ if (b.type === 'megarocket' || b.type === 'megasyringe' || b.type === 'megaglass
     if (dead) bullets.splice(i, 1);
   }
 
+  // === ЧАСТИЦЫ И КАМЕРА ===
   for (let i = particles.length - 1; i >= 0; i--){
     const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt;
     p.vx *= Math.pow(.02, dt); p.vy *= Math.pow(.02, dt); p.life -= dt;
@@ -3633,8 +3654,8 @@ if (b.type === 'megarocket' || b.type === 'megasyringe' || b.type === 'megaglass
 
   let tx = player.x - W/2, ty = player.y - H/2;
   tx = Math.max(0, Math.min(WORLD_W - W, tx)); ty = Math.max(0, Math.min(WORLD_H - H, ty));
- cam.x += (tx - cam.x) * Math.min(1, dt * 13);
-cam.y += (ty - cam.y) * Math.min(1, dt * 13);
+  cam.x += (tx - cam.x) * Math.min(1, dt * 13);
+  cam.y += (ty - cam.y) * Math.min(1, dt * 13);
 }
 // --- РЕНДЕР ---
  function roundRect(c,x,y,w,h,r){
