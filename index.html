@@ -2675,6 +2675,7 @@ function createHero(id, type, isBot) {
   const isFialka = type === 'Fialka';
   const isArtem = type === 'Artem';
   const isDmitry = type === 'Dmitry';
+  const isL4G250 = type === 'L4G250';
   const stats = getHeroStats(type);
   
   let maxAmmo = MAX_AMMO_VITYA, reloadTime = RELOAD_VITYA;
@@ -2866,6 +2867,7 @@ function tryAttack(h, dt = 0.016) {
     if (d < 78 && d < best) { best = d; target = e; }
   }
 
+  // Витя — ближний бой
   if (target && h.type === 'Vitya') {
     h.attackCd = .6; h.swing = .25;
     h.aim = Math.atan2(target.y - h.y, target.x - h.x);
@@ -2876,12 +2878,61 @@ function tryAttack(h, dt = 0.016) {
     return;
   }
 
+  // Лесоруб — рывок с бензопилой
+  if (h.type === 'L4G250') {
+    const dashDist = 90;
+    const nx = h.x + Math.cos(h.aim) * dashDist;
+    const ny = h.y + Math.sin(h.aim) * dashDist;
+    const enemies3 = getAllEnemies(h);
+    for (const e of enemies3) {
+      if (!e.alive) continue;
+      if (pointSegDist(e.x, e.y, h.x, h.y, nx, ny) < e.r + 30) {
+        damage(e, h.dmg * 1.5, h);
+        const ang = Math.atan2(e.y - h.y, e.x - h.x);
+        e.kbx = Math.cos(ang) * 300; e.kby = Math.sin(ang) * 300;
+        spawnHitParticles(e.x, e.y, '#ffd700', 10);
+      }
+    }
+    h.x = clamp(nx, 20, WORLD_W - 20);
+    h.y = clamp(ny, 20, WORLD_H - 20);
+    h.attackCd = 0.8; h.swing = 0.4;
+    spawnHitParticles(h.x, h.y, '#ffd700', 8);
+    return;
+  }
+
+  // Дмитрий — ближний бой щупальцами + зарядка лазера
+  if (h.type === 'Dmitry') {
+    const enemies2 = getAllEnemies(h);
+    let mt = null, bm = 90;
+    for (const e of enemies2) {
+      if (!e.alive) continue;
+      const d = Math.hypot(h.x - e.x, h.y - e.y);
+      if (d < bm) { bm = d; mt = e; }
+    }
+    if (mt) {
+      h.attackCd = 0.7; h.swing = 0.3;
+      damage(mt, h.dmg * 1.8, h);
+      const ang = Math.atan2(mt.y - h.y, mt.x - h.x);
+      mt.kbx = Math.cos(ang) * 280; mt.kby = Math.sin(ang) * 280;
+      spawnHitParticles(mt.x, mt.y, '#a8b8c8', 14);
+      return;
+    }
+    // Зарядка лазера (без расхода патронов)
+    if (h.reloading <= 0) {
+      h.laserFiring = true;
+      h.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (h.laserCharge || 0) + dt);
+    }
+    return;
+  }
+
+  // Проверка патронов для остальных
   if (h.ammo <= 0) {
     if (h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
     return;
   }
   
-  h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.type === 'Vasilek' ? .6 : (h.type === 'Artem' ? .8 : .5)))) * (h.buffBattery > 0 ? 0.5 : 1);
+  h.ammo--;
+  h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.type === 'Vasilek' ? .6 : (h.type === 'Artem' ? .8 : .5)))) * (h.buffBattery > 0 ? 0.5 : 1);
   
   if (h.type === 'Vitya') {
     const a = h.aim + (h.isPlayer ? 0 : (Math.random()-.5)*.07);
@@ -2917,53 +2968,13 @@ function tryAttack(h, dt = 0.016) {
     }
     spawnHitParticles(h.x + Math.cos(h.aim)*32, h.y + Math.sin(h.aim)*32, h.color, 6);
   } else if (h.type === 'Artem') {
-  const a = h.aim + (h.isPlayer ? 0 : (Math.random()-.5)*.1);
-  let bType = 'homing', bColor = '#ff66cc';
-  if (h.skin === 'apothecary') { bType = 'syringe'; bColor = '#5cff5c'; }
-  else if (h.skin === 'bartender') { bType = 'glass'; bColor = '#ffccaa'; }
-  bullets.push({ x: h.x, y: h.y, vx: Math.cos(a)*350, vy: Math.sin(a)*350, r: 10, dmg: h.dmg, life: 3.0, type: bType, owner: h, color: bColor, target: null, orbitAngle: 0, orbiting: false });
-  spawnHitParticles(h.x + Math.cos(a)*30, h.y + Math.sin(a)*30, bColor, 6);
-}
-else if (h.type === 'Dmitry') {
-  const enemies2 = getAllEnemies(h);
-  let mt = null, bm = 90;
-  for (const e of enemies2) {
-    if (!e.alive) continue;
-    const d = Math.hypot(h.x - e.x, h.y - e.y);
-    if (d < bm) { bm = d; mt = e; }
+    const a = h.aim + (h.isPlayer ? 0 : (Math.random()-.5)*.1);
+    let bType = 'homing', bColor = '#ff66cc';
+    if (h.skin === 'apothecary') { bType = 'syringe'; bColor = '#5cff5c'; }
+    else if (h.skin === 'bartender') { bType = 'glass'; bColor = '#ffccaa'; }
+    bullets.push({ x: h.x, y: h.y, vx: Math.cos(a)*450, vy: Math.sin(a)*450, r: 10, dmg: h.dmg, life: 3.0, type: bType, owner: h, color: bColor, target: null, orbitAngle: 0, orbiting: false });
+    spawnHitParticles(h.x + Math.cos(a)*30, h.y + Math.sin(a)*30, bColor, 6);
   }
-  if (mt) {
-    h.attackCd = 0.7; h.swing = 0.3;
-    damage(mt, h.dmg * 1.8, h);
-    const ang = Math.atan2(mt.y - h.y, mt.x - h.x);
-    mt.kbx = Math.cos(ang) * 280; mt.kby = Math.sin(ang) * 280;
-    spawnHitParticles(mt.x, mt.y, '#a8b8c8', 14);
-    return;
-  }
-}
- else if (h.type === 'L4G250') {
-  // Рывок с бензопилой вперёд
-  const dashDist = 90;
-  const nx = h.x + Math.cos(h.aim) * dashDist;
-  const ny = h.y + Math.sin(h.aim) * dashDist;
-  // Урон по врагам на пути
-  const enemies3 = getAllEnemies(h);
-  for (const e of enemies3) {
-    if (!e.alive) continue;
-    if (pointSegDist(e.x, e.y, h.x, h.y, nx, ny) < e.r + 30) {
-      damage(e, h.dmg * 1.5, h);
-      const ang = Math.atan2(e.y - h.y, e.x - h.x);
-      e.kbx = Math.cos(ang) * 300; e.kby = Math.sin(ang) * 300;
-      spawnHitParticles(e.x, e.y, '#ffd700', 10);
-    }
-  }
-  // Перемещение
-  h.x = clamp(nx, 20, WORLD_W - 20);
-  h.y = clamp(ny, 20, WORLD_H - 20);
-  h.attackCd = 0.8; h.swing = 0.4;
-  spawnHitParticles(h.x, h.y, '#ffd700', 8);
-  return;
-}
 
   if (h.ammo <= 0 && h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
   if (h.isPlayer) playSound('shoot');
@@ -2995,25 +3006,24 @@ function activateUlt(h) {
   } else if (h.type === 'Vitya') {
     h.ultActive = true; h.ultTime = 3.5; 
   } else if (h.type === 'Artem') {
-  h.ultActive = true; h.ultTime = 1.0;
-  let megaType = 'megarocket', megaColor = '#ff66cc';
-  if (h.skin === 'apothecary') { megaType = 'megasyringe'; megaColor = '#5cff5c'; }
-  else if (h.skin === 'bartender') { megaType = 'megaglass'; megaColor = '#ffccaa'; }
-  bullets.push({ x: h.x, y: h.y, vx: Math.cos(h.aim) * 400, vy: Math.sin(h.aim) * 400, r: 30, dmg: 0, life: 3.0, type: megaType, owner: h, color: megaColor, exploded: false, spawnTimer: 0 });
-}
-else if (h.type === 'Dmitry') {
-  h.ultActive = false; // Дмитрий НЕ замирает!
-  if (h.claw) spawnHitParticles(h.claw.x, h.claw.y, '#a8b8c8', 15);
-  h.claw = {
-    x: h.x + Math.cos(h.aim) * 80,
-    y: h.y + Math.sin(h.aim) * 80,
-    hp: 300, maxHp: 300, r: 55,
-    pulseTimer: 0
-  };
-} else if (h.type === 'L4G250') {
-  h.ultActive = true; h.ultTime = 3.0;
-  h.spinAngle = 0;
-} 
+    h.ultActive = true; h.ultTime = 1.0;
+    let megaType = 'megarocket', megaColor = '#ff66cc';
+    if (h.skin === 'apothecary') { megaType = 'megasyringe'; megaColor = '#5cff5c'; }
+    else if (h.skin === 'bartender') { megaType = 'megaglass'; megaColor = '#ffccaa'; }
+    bullets.push({ x: h.x, y: h.y, vx: Math.cos(h.aim) * 400, vy: Math.sin(h.aim) * 400, r: 30, dmg: 0, life: 3.0, type: megaType, owner: h, color: megaColor, exploded: false, spawnTimer: 0 });
+  } else if (h.type === 'Dmitry') {
+    h.ultActive = false;
+    if (h.claw) spawnHitParticles(h.claw.x, h.claw.y, '#a8b8c8', 15);
+    h.claw = {
+      x: h.x + Math.cos(h.aim) * 80,
+      y: h.y + Math.sin(h.aim) * 80,
+      hp: 300, maxHp: 300, r: 55,
+      pulseTimer: 0
+    };
+  } else if (h.type === 'L4G250') {
+    h.ultActive = true; h.ultTime = 3.0;
+    h.spinAngle = 0;
+  } 
 }
  
 
