@@ -2940,12 +2940,6 @@ else if (h.type === 'Dmitry') {
     spawnHitParticles(mt.x, mt.y, '#a8b8c8', 14);
     return;
   }
-  // Зарядка лазера
-  if (h.reloading <= 0) {
-    h.laserFiring = true;
-    h.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (h.laserCharge || 0) + dt);
-  }
-  return;
 }
  else if (h.type === 'L4G250') {
   // Рывок с бензопилой вперёд
@@ -3021,6 +3015,7 @@ else if (h.type === 'Dmitry') {
   h.spinAngle = 0;
 } 
 }
+ 
 
 function damage(target, amount, source, isPoison) {
   if (!target.alive) return;
@@ -3049,6 +3044,7 @@ function damage(target, amount, source, isPoison) {
 
 function updateBot(bot, dt) {
   if (bot.eliminated) return;
+   if (bot.type === 'Dmitry' && bot.reloading <= 0 && !bot.ultActive) bot.laserFiring = false;
 
   if (!bot.alive) {
     bot.respawn -= dt;
@@ -3389,7 +3385,6 @@ if (player.type === 'Dmitry' && player.alive && player.stun <= 0 && !player.ultA
   player.laserFiring = false;
   player.laserCharge = Math.max(0, (player.laserCharge || 0) - dt * 3);
 }
-} else { player.laserFiring = false; }
 // Аналогично для ботов-Дмитриев
 // Боты-Дмитрии — зарядка и выстрел
 for (const bot of bots) {
