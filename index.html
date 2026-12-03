@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protocol: Modernization — PRE-ALPHA 0.5</title>
+<title>Protocol: Modernization — PRE-ALPHA 0.6</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:#12161c;
@@ -301,6 +301,10 @@
   /* Сезон 2 (ОТКРЫТ) */
   .season-2-bg { background: url('img/2_Season.jpg') center/cover no-repeat, linear-gradient(135deg,#1e2a38,#2a3a4a); }
   .season-2-bg .road-title { color: #ffd700; text-shadow: 0 0 5px #ffd700, 0 0 10px #ffd700, 0 0 20px #ffaa00, 0 0 40px #ffaa00; }
+
+  /* Сезон 3 */
+  .season-3-bg { background: url('img/3_Season.jpg') center/cover no-repeat, linear-gradient(135deg,#1a1025,#2a1540); }
+  .season-3-bg .road-title { color: #d946ef; text-shadow: 0 0 5px #d946ef, 0 0 10px #d946ef, 0 0 20px #a855f7, 0 0 40px #a855f7, 0 0 80px #7e22ce; }
   
   .road-bg-image { width: 100%; height: 220px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
   
@@ -484,7 +488,7 @@
   <div class="screen-bg"></div>
   <div id="start-logo">Protocol: Modernization<small>ПОБЕДИ В ГОРНОМ ТЕХНИКУМЕ</small></div>
   <button id="start-play-btn" onclick="goToLobby()">ИГРАТЬ</button>
-  <div id="start-version">PRE-ALPHA 0.5</div>
+  <div id="start-version">PRE-ALPHA 0.6</div>
 </div>
 
 <div id="lobby-screen" class="screen hidden">
@@ -684,10 +688,9 @@
       </div>
 
      <div class="fighter-card l4g250" id="card-l4g250" onclick="openHeroDetails('L4G250')">
-  <div class="fighter-card-level">Ур. 0</div>
+  <div class="fighter-card-level" id="lvl-l4g250">Ур. 1</div>
   <div class="fighter-card-icon"></div>
-  <div class="fighter-card-name">L4G250 "Лесоруб"</div>
-  <div class="lock-timer">Скоро</div>
+  <div class="fighter-card-name">L4G250</div>
 </div>
 
       <div class="fighter-card empty" onclick="showDev('НОВЫЕ БОЙЦЫ')">
@@ -1344,6 +1347,53 @@
           </div>
         </div>
       </div>
+     <!-- Сезон 3 -->
+<div class="season-slide season-3-bg" id="season-3-slide">
+  <div class="road-bg-image">
+    <div class="road-title">3 СЕЗОН "МАШЗАВОД"</div>
+    <div class="road-progress-bar">
+      <div class="road-progress-fill" id="road-ui-progress-3"></div>
+      <div class="road-progress-text" id="road-ui-progress-text-3">0 / 2500</div>
+    </div>
+  </div>
+  <div class="road-track" id="season-3-track">
+    <div class="road-node" id="node-1200" onclick="claimReward(1200, 'Осколки', 100, 'img/Poop.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Poop.jpg');"></div>
+      <div class="road-node-name">100 Осколков</div>
+      <div class="road-node-cost">1200 Сфер</div>
+    </div>
+    <div class="road-node" id="node-1400" onclick="claimReward(1400, 'Дули', 300, 'img/Dul.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Dul.jpg');"></div>
+      <div class="road-node-name">300 Дулей</div>
+      <div class="road-node-cost">1400 Сфер</div>
+    </div>
+    <div class="road-node" id="node-1600" onclick="claimReward(1600, 'Сундук', 2, 'img/Techo_Box.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Techo_Box.jpg');"></div>
+      <div class="road-node-name">Техносундук</div>
+      <div class="road-node-cost">1600 Сфер</div>
+    </div>
+    <div class="road-node" id="node-1800" onclick="claimReward(1800, 'Осколки', 200, 'img/Poop.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Poop.jpg');"></div>
+      <div class="road-node-name">200 Осколков</div>
+      <div class="road-node-cost">1800 Сфер</div>
+    </div>
+    <div class="road-node" id="node-2000" onclick="claimReward(2000, 'Ультрасундук', 2, 'img/Ultra_Box.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Ultra_Box.jpg');"></div>
+      <div class="road-node-name">Ультрасундук</div>
+      <div class="road-node-cost">2000 Сфер</div>
+    </div>
+    <div class="road-node" id="node-2200" onclick="claimReward(2200, 'Дули', 500, 'img/Dul.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Dul.jpg');"></div>
+      <div class="road-node-name">500 Дулей</div>
+      <div class="road-node-cost">2200 Сфер</div>
+    </div>
+    <div class="road-node" id="node-2500" onclick="claimReward(2500, 'Ультрасундук', 3, 'img/Ultra_Box.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Ultra_Box.jpg');"></div>
+      <div class="road-node-name">Ультрасундук</div>
+      <div class="road-node-cost">2500 Сфер</div>
+    </div>
+  </div>
+</div>
     </div>
     
     <!-- Стрелки для перелистывания -->
@@ -1628,8 +1678,8 @@ const DEFAULT_DATA = {
   oskolki: 500,
   sferi: 0,
   leshaUnlocked: false,
-  heroLevels: { Vitya: 1, Lesha: 1, Fialka: 1, Vasilek: 1, Artem: 1, Dmitry: 1, L4G250: 0 },
-unlockedSkins: { Vitya: ['base'], Lesha: ['base'], Fialka: ['base'], Vasilek: ['base'], Artem: ['base'], Dmitry: ['base'], L4G250: [] },
+  heroLevels: { Vitya: 1, Lesha: 1, Fialka: 1, Vasilek: 1, Artem: 1, Dmitry: 1, L4G250: 1 },
+unlockedSkins: { Vitya: ['base'], Lesha: ['base'], Fialka: ['base'], Vasilek: ['base'], Artem: ['base'], Dmitry: ['base'], L4G250: ['base'] },
 selectedSkins: { Vitya: 'base', Lesha: 'base', Fialka: 'base', Vasilek: 'base', Artem: 'base', Dmitry: 'base', L4G250: 'base' },
   friends: [],
   claimedRewards: [],
@@ -1687,7 +1737,8 @@ const SKINS_CONFIG = {
     bartender: { name: 'Бармен', icon: 'img/Artem_Barman.jpg', color: '#ff9b6b', colorLight: '#ffccaa', type: 'artem_bartender' }
   },
  Dmitry: {
-  base: { name: 'Базовый', icon: 'img/Dmitriy.jpg', color: '#5a6a7a', colorLight: '#a8b8c8', type: 'dmitry_base' }
+  base: { name: 'Базовый', icon: 'img/Dmitriy.jpg', color: '#5a6a7a', colorLight: '#a8b8c8', type: 'dmitry_base' },
+  eggnuts: { name: 'Eggnuts', icon: 'img/Dmitry_Eggnuts.jpg', color: '#1f2937', colorLight: '#ffffff', type: 'dmitry_eggnuts' }
 },
 L4G250: {
   base: { name: 'Базовый', icon: 'img/L4G250.jpg', color: '#ff4d4d', colorLight: '#ff9999', type: 'l4g250_base' }
@@ -1891,6 +1942,29 @@ function updateUI() {
   document.getElementById('mini-node-50').classList.toggle('unlocked', playerData.sferi >= 50);
   document.getElementById('mini-node-250').classList.toggle('unlocked', playerData.sferi >= 250);
   document.getElementById('mini-node-500').classList.toggle('unlocked', playerData.sferi >= 500);
+  // Прогресс сезона 3
+const prog3 = playerData.sferi >= 1000 ? Math.min(100, ((playerData.sferi - 1000) / 1500) * 100) : 0;
+const prog3El = document.getElementById('road-ui-progress-3');
+const prog3Text = document.getElementById('road-ui-progress-text-3');
+if (prog3El) prog3El.style.width = prog3 + '%';
+if (prog3Text) prog3Text.textContent = Math.max(0, Math.min(2500, playerData.sferi)) + ' / 2500';
+
+// Сезон 3 ноды
+const rewards3 = [1200, 1400, 1600, 1800, 2000, 2200, 2500];
+rewards3.forEach(req => {
+  const node = document.getElementById('node-' + req);
+  if (!node) return;
+  if (playerData.claimedRewards.includes(req)) {
+    node.classList.add('claimed');
+    node.classList.remove('unlocked');
+  } else if (playerData.sferi >= req) {
+    node.classList.add('unlocked');
+    node.classList.remove('claimed');
+  } else {
+    node.classList.remove('unlocked');
+    node.classList.remove('claimed');
+  }
+});
 
   // Лёха открывается на 50 сфер
   if (playerData.sferi >= 50) {
@@ -1944,7 +2018,7 @@ function updateUI() {
     }
   });
 
-  for (const t of ['Vitya','Lesha','Fialka','Vasilek', 'Artem']) {
+  for (const t of ['Vitya','Lesha','Fialka','Vasilek', 'Artem', 'Dmitry', 'L4G250']) {
     const el = document.getElementById('lvl-' + t.toLowerCase());
     if (el) el.textContent = 'Ур. ' + (playerData.heroLevels[t] || 1);
   }
@@ -2459,16 +2533,15 @@ window.hideDev = function(){ devOverlay.classList.remove('show'); };
 window.scrollSeasons = function(dir) {
   currentSeason += dir;
   if (currentSeason < 0) currentSeason = 0;
-  if (currentSeason > 1) currentSeason = 1;
+  if (currentSeason > 2) currentSeason = 2;
   updateSeasonView();
 };
 
 function updateSeasonView() {
   const wrapper = document.getElementById('seasons-wrapper');
   wrapper.scrollTo({ left: currentSeason * wrapper.offsetWidth, behavior: 'smooth' });
-  
   document.getElementById('arrow-left').classList.toggle('hidden', currentSeason === 0);
-  document.getElementById('arrow-right').classList.toggle('hidden', currentSeason === 1);
+  document.getElementById('arrow-right').classList.toggle('hidden', currentSeason >= 2);
 }
 
 // ОБНОВЛЕННЫЙ ВЫБОР РЖИМА (СРАЗУ К КАРТЕ)
@@ -2642,6 +2715,7 @@ function createHero(id, type, isBot) {
     buffEnergy: 0, buffBattery: 0, buffDiamond: 0,
     rocketAngle: 0,
     laserCharge: 0, laserFiring: false, claw: null
+    spinAngle: 0,
   };
 }
 
@@ -2850,7 +2924,7 @@ function tryAttack(h, dt = 0.016) {
   bullets.push({ x: h.x, y: h.y, vx: Math.cos(a)*350, vy: Math.sin(a)*350, r: 10, dmg: h.dmg, life: 3.0, type: bType, owner: h, color: bColor, target: null, orbitAngle: 0, orbiting: false });
   spawnHitParticles(h.x + Math.cos(a)*30, h.y + Math.sin(a)*30, bColor, 6);
 }
- else if (h.type === 'Dmitry') {
+else if (h.type === 'Dmitry') {
   const enemies2 = getAllEnemies(h);
   let mt = null, bm = 90;
   for (const e of enemies2) {
@@ -2866,7 +2940,34 @@ function tryAttack(h, dt = 0.016) {
     spawnHitParticles(mt.x, mt.y, '#a8b8c8', 14);
     return;
   }
-  if (h.reloading <= 0 && h.ammo > 0) h.laserFiring = true;
+  // Зарядка лазера
+  if (h.reloading <= 0) {
+    h.laserFiring = true;
+    h.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (h.laserCharge || 0) + dt);
+  }
+  return;
+}
+ else if (h.type === 'L4G250') {
+  // Рывок с бензопилой вперёд
+  const dashDist = 90;
+  const nx = h.x + Math.cos(h.aim) * dashDist;
+  const ny = h.y + Math.sin(h.aim) * dashDist;
+  // Урон по врагам на пути
+  const enemies3 = getAllEnemies(h);
+  for (const e of enemies3) {
+    if (!e.alive) continue;
+    if (pointSegDist(e.x, e.y, h.x, h.y, nx, ny) < e.r + 30) {
+      damage(e, h.dmg * 1.5, h);
+      const ang = Math.atan2(e.y - h.y, e.x - h.x);
+      e.kbx = Math.cos(ang) * 300; e.kby = Math.sin(ang) * 300;
+      spawnHitParticles(e.x, e.y, '#ffd700', 10);
+    }
+  }
+  // Перемещение
+  h.x = clamp(nx, 20, WORLD_W - 20);
+  h.y = clamp(ny, 20, WORLD_H - 20);
+  h.attackCd = 0.8; h.swing = 0.4;
+  spawnHitParticles(h.x, h.y, '#ffd700', 8);
   return;
 }
 
@@ -2915,7 +3016,10 @@ else if (h.type === 'Dmitry') {
     hp: 300, maxHp: 300, r: 55,
     pulseTimer: 0
   };
-}
+} else if (h.type === 'L4G250') {
+  h.ultActive = true; h.ultTime = 3.0;
+  h.spinAngle = 0;
+} 
 }
 
 function damage(target, amount, source, isPoison) {
@@ -2957,7 +3061,7 @@ function updateBot(bot, dt) {
     return;
   }
 
- if (bot.type === 'Dmitry') bot.laserFiring = false;
+if (bot.type === 'Dmitry' && bot.reloading <= 0 && !bot.ultActive) bot.laserFiring = true;
  bot.attackCd = Math.max(0, bot.attackCd - dt);
   bot.swing = Math.max(0, bot.swing - dt);
   if (bot.reloading > 0) {
@@ -3013,7 +3117,16 @@ if (bot.ultActive) {
       }
     }
   }
-  if (bot.ultTime <= 0) { bot.ultActive = false; bot.healZone = null; }
+  if (bot.type === 'L4G250' && bot.ultActive) {
+  bot.spinAngle = (bot.spinAngle || 0) + dt * 18;
+  const enemies = getAllEnemies(bot);
+  for (const e of enemies) {
+    if (Math.hypot(e.x - bot.x, e.y - bot.y) < 90) {
+      damage(e, bot.dmg * 0.5 * dt * 10, bot);
+    }
+  }
+}
+if (bot.ultTime <= 0) { bot.ultActive = false; bot.healZone = null; bot.spinAngle = 0; }
   return;
 }
 
@@ -3185,6 +3298,15 @@ function update(dt) {
     } else if (player.type === 'Artem') {
        // Стоит на месте
     }
+   else if (player.type === 'L4G250') {
+  player.spinAngle = (player.spinAngle || 0) + dt * 18;
+  const enemies = getAllEnemies(player);
+  for (const e of enemies) {
+    if (Math.hypot(e.x - player.x, e.y - player.y) < 90) {
+      damage(e, player.dmg * 0.5 * dt * 10, player);
+    }
+  }
+}
     if (player.ultTime <= 0) { player.ultActive = false; player.healZone = null; }
     
   } else {
@@ -3237,46 +3359,61 @@ function update(dt) {
   }
 
   if (mouse.down && player.alive && player.stun <= 0) tryAttack(player, dt);
- // Лазер Дмитрия — накопление и выстрел
-// Лазер Дмитрия — накопление, разряд и выстрел
+// Лазер Дмитрия — зарядка и выстрел
 if (player.type === 'Dmitry' && player.alive && player.stun <= 0 && !player.ultActive) {
-  if (mouse.down && player.ammo > 0 && player.reloading <= 0) {
+  if (mouse.down && player.reloading <= 0) {
     player.laserFiring = true;
     player.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (player.laserCharge || 0) + dt);
-    player.ammo -= dt * 33; // ~3 секунды непрерывной стрельбы
-    if (player.ammo <= 0) { player.ammo = 0; player.reloading = player.reloadTime; player.laserFiring = false; }
-    const chargeMult = 1 + (player.laserCharge / DMITRY_LASER_MAX_CHARGE) * 2;
-    const enemies = getAllEnemies(player);
-    const ex = player.x + Math.cos(player.aim) * 900;
-    const ey = player.y + Math.sin(player.aim) * 900;
-    for (const e of enemies) {
-      if (!e.alive) continue;
-      if (pointSegDist(e.x, e.y, player.x, player.y, ex, ey) < e.r + 10) {
-        damage(e, player.dmg * 0.3 * chargeMult * dt * 10, player);
-      }
-    }
   } else {
+    // Выстрел при отпускании
+    if (player.laserFiring && player.laserCharge > 0.3) {
+      const chargeMult = 1 + (player.laserCharge / DMITRY_LASER_MAX_CHARGE) * 2;
+      const enemies = getAllEnemies(player);
+      const ex = player.x + Math.cos(player.aim) * 900;
+      const ey = player.y + Math.sin(player.aim) * 900;
+      for (const e of enemies) {
+        if (!e.alive) continue;
+        if (pointSegDist(e.x, e.y, player.x, player.y, ex, ey) < e.r + 10) {
+          damage(e, player.dmg * 0.5 * chargeMult * 3, player);
+        }
+      }
+      spawnHitParticles(ex, ey, player.skin === 'eggnuts' ? '#ffffff' : '#ef4444', 15);
+    }
     player.laserFiring = false;
-    player.laserCharge = Math.max(0, (player.laserCharge || 0) - dt * 2);
+    player.laserCharge = Math.max(0, (player.laserCharge || 0) - dt * 3);
+    if (player.laserCharge <= 0 && !player.laserFiring) {
+      player.reloading = player.reloadTime;
+    }
   }
+} else if (player.type === 'Dmitry') {
+  player.laserFiring = false;
+  player.laserCharge = Math.max(0, (player.laserCharge || 0) - dt * 3);
+}
 } else { player.laserFiring = false; }
 // Аналогично для ботов-Дмитриев
+// Боты-Дмитрии — зарядка и выстрел
 for (const bot of bots) {
-  if (bot.type === 'Dmitry' && bot.alive && !bot.ultActive && bot.laserFiring && bot.ammo > 0 && bot.reloading <= 0) {
-    bot.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (bot.laserCharge || 0) + dt);
-    bot.ammo -= dt * 33;
-    if (bot.ammo <= 0) { bot.ammo = 0; bot.reloading = bot.reloadTime; bot.laserFiring = false; }
-    const enemies = getAllEnemies(bot);
-    const ex = bot.x + Math.cos(bot.aim) * 900;
-    const ey = bot.y + Math.sin(bot.aim) * 900;
-    const chargeMult = 1 + ((bot.laserCharge || 0) / DMITRY_LASER_MAX_CHARGE) * 2;
-    for (const e of enemies) {
-      if (!e.alive) continue;
-      if (pointSegDist(e.x, e.y, bot.x, bot.y, ex, ey) < e.r + 10) {
-        damage(e, bot.dmg * 0.3 * chargeMult * dt * 10, bot);
+  if (bot.type === 'Dmitry' && bot.alive && !bot.ultActive) {
+    if (bot.laserFiring && bot.reloading <= 0) {
+      bot.laserCharge = Math.min(DMITRY_LASER_MAX_CHARGE, (bot.laserCharge || 0) + dt);
+    } else if (bot.laserFiring && bot.laserCharge > 0.3) {
+      const chargeMult = 1 + ((bot.laserCharge || 0) / DMITRY_LASER_MAX_CHARGE) * 2;
+      const enemies = getAllEnemies(bot);
+      const ex = bot.x + Math.cos(bot.aim) * 900;
+      const ey = bot.y + Math.sin(bot.aim) * 900;
+      for (const e of enemies) {
+        if (!e.alive) continue;
+        if (pointSegDist(e.x, e.y, bot.x, bot.y, ex, ey) < e.r + 10) {
+          damage(e, bot.dmg * 0.5 * chargeMult * 3, bot);
+        }
       }
+      spawnHitParticles(ex, ey, '#ef4444', 15);
+      bot.laserFiring = false;
+      bot.laserCharge = 0;
+      bot.reloading = bot.reloadTime;
     }
-  } else if (bot.type === 'Dmitry') {
+  }
+} else if (bot.type === 'Dmitry') {
     bot.laserFiring = false;
     bot.laserCharge = Math.max(0, (bot.laserCharge || 0) - dt * 2);
   }
@@ -3641,6 +3778,15 @@ const isArtem = h.type === 'Artem'; const isDmitry = h.type === 'Dmitry';
   ctx.beginPath(); ctx.moveTo(-8 - (isWalking ? walk : 0), 18); ctx.lineTo(-2 - (isWalking ? walk : 0), 18); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(2 + (isWalking ? walk : 0), 18); ctx.lineTo(8 + (isWalking ? walk : 0), 18); ctx.stroke();
 }
+    else if (h.type === 'L4G250') {
+  // Механические ноги
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-5, 8); ctx.lineTo(-5 - (isWalking ? walk : 0), 16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5, 8); ctx.lineTo(5 + (isWalking ? walk : 0), 16); ctx.stroke();
+  ctx.fillStyle = '#4b5563';
+  ctx.beginPath(); ctx.ellipse(-5 - (isWalking ? walk : 0), 18, 6, 4, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(5 + (isWalking ? walk : 0), 18, 6, 4, 0, 0, TAU); ctx.fill();
+}
   else { ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-4, 8); ctx.lineTo(-4 - (isWalking ? walk : 0), 16); ctx.stroke(); ctx.beginPath(); ctx.moveTo(4, 8); ctx.lineTo(4 + (isWalking ? walk : 0), 16); ctx.stroke(); ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.ellipse(-4 - (isWalking ? walk : 0), 18, 5, 3, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(4 + (isWalking ? walk : 0), 18, 5, 3, 0, 0, TAU); ctx.fill(); }
 
   // Руки
@@ -3650,6 +3796,7 @@ const isArtem = h.type === 'Artem'; const isDmitry = h.type === 'Dmitry';
   else if (isVasilek) { ctx.strokeStyle = '#ff4d4d'; ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-14, 4 + (isWalking ? walk : 0)); ctx.stroke(); }
   else if (isArtem) { ctx.strokeStyle = '#1e3a8a'; ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-14, 4 + (isWalking ? walk : 0)); ctx.stroke(); }
   else if (isDmitry) { ctx.strokeStyle = '#4a5568'; ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-14, 4 + (isWalking ? walk : 0)); ctx.stroke(); }
+  else if (h.type === 'L4G250') { ctx.strokeStyle = '#92400e'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(-14, 4 + (isWalking ? walk : 0)); ctx.stroke(); }
   else { ctx.strokeStyle = '#3b82f6'; ctx.beginPath(); ctx.moveTo(-7, -4); ctx.lineTo(-15, 4 + (isWalking ? walk : 0)); ctx.stroke(); }
 
   const g = ctx.createRadialGradient(-h.r*.35, -h.r*.4, h.r*.12, 0, 0, h.r*1.1);
@@ -3741,17 +3888,44 @@ const isArtem = h.type === 'Artem'; const isDmitry = h.type === 'Dmitry';
       ctx.fillStyle = '#60a5fa'; ctx.fillRect(-8, -6, 6, 4); ctx.fillRect(2, -6, 6, 4); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(-8, -6, 6, 4); ctx.strokeRect(2, -6, 6, 4);
     }
   }
- else if (isDmitry) {
-  // Кофта серая (худое тело)
-  g.addColorStop(0, '#64748b'); g.addColorStop(1, '#334155');
-  ctx.beginPath(); ctx.ellipse(0, 2, 10, 13, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = '#1e293b'; ctx.stroke();
-  // Капюшон/ворот
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath(); ctx.moveTo(-7, -7); ctx.quadraticCurveTo(0, -3, 7, -7); ctx.lineTo(7, -3); ctx.quadraticCurveTo(0, 1, -7, -3); ctx.closePath(); ctx.fill();
-  // Карман
-  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
-  ctx.strokeRect(-5, 4, 10, 5);
+else if (isDmitry) {
+  if (h.skin === 'eggnuts') {
+    // Чёрная кофта
+    g.addColorStop(0, '#1f2937'); g.addColorStop(1, '#000000');
+    ctx.beginPath(); ctx.ellipse(0, 2, 10, 13, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#374151'; ctx.stroke();
+    // Белые волосы
+    ctx.fillStyle = '#f9fafb';
+    ctx.beginPath(); ctx.arc(0, -16, 9, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(-4, -19, 5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(4, -19, 5, 0, TAU); ctx.fill();
+    // Чёрные штаны
+    ctx.strokeStyle = '#000000'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-5, 8); ctx.lineTo(-5 - (isWalking ? walk : 0), 16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(5, 8); ctx.lineTo(5 + (isWalking ? walk : 0), 16); ctx.stroke();
+    ctx.fillStyle = '#1f2937';
+    ctx.beginPath(); ctx.ellipse(-5 - (isWalking ? walk : 0), 18, 6, 3, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5 + (isWalking ? walk : 0), 18, 6, 3, 0, 0, TAU); ctx.fill();
+  } else {
+    // Обычная кофта серая (худое тело)
+    g.addColorStop(0, '#64748b'); g.addColorStop(1, '#334155');
+    ctx.beginPath(); ctx.ellipse(0, 2, 10, 13, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#1e293b'; ctx.stroke();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.moveTo(-7, -7); ctx.quadraticCurveTo(0, -3, 7, -7); ctx.lineTo(7, -3); ctx.quadraticCurveTo(0, 1, -7, -3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+    ctx.strokeRect(-5, 4, 10, 5);
+  }
+}
+  else if (h.type === 'L4G250') {
+  // Жёлтая броня робота
+  g.addColorStop(0, '#fbbf24'); g.addColorStop(1, '#b45309');
+  ctx.beginPath(); ctx.ellipse(0, 2, 14, 16, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#78350f'; ctx.stroke();
+  // Детали брони
+  ctx.fillStyle = '#92400e';
+  ctx.fillRect(-8, -4, 16, 4);
+  ctx.fillRect(-6, 6, 12, 4);
 }
   
   else { g.addColorStop(0, '#3b82f6'); g.addColorStop(1, '#1e40af'); ctx.beginPath(); ctx.ellipse(0, 0, 10, 14, 0, 0, TAU); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1e3a8a'; ctx.stroke(); ctx.fillStyle = '#60a5fa'; roundRect(ctx, -9, -8, 18, 14, 3); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = '#93c5fd'; ctx.stroke(); }
@@ -3760,6 +3934,15 @@ const isArtem = h.type === 'Artem'; const isDmitry = h.type === 'Dmitry';
   ctx.beginPath(); ctx.arc(0, -14, 9, 0, TAU);
   if (isVasilek) { ctx.fillStyle = '#ffccff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ff4d4d'; ctx.stroke(); }
   else if (isDmitry) { ctx.fillStyle = '#fcd34d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#b45309'; ctx.stroke(); }
+   else if (h.type === 'L4G250') {
+  // Шлем с красным визором
+  ctx.fillStyle = '#1f2937';
+  ctx.beginPath(); ctx.arc(0, -14, 10, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(-7, -16, 14, 4);
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(0, -20, 4, 0, TAU); ctx.fill();
+}
   else { ctx.fillStyle = isFialka ? '#e2e8f0' : '#fcd34d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = isFialka ? '#94a3b8' : '#b45309'; ctx.stroke(); }
 
   // ВОЛОСЫ / КОРОНА / ШЛЕМ
@@ -3856,11 +4039,22 @@ const isArtem = h.type === 'Artem'; const isDmitry = h.type === 'Dmitry';
     ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(15, 0); ctx.stroke(); 
   }
    else if (isDmitry) {
-  // Лазерный излучатель
+  const laserColor = h.skin === 'eggnuts' ? '#ffffff' : '#ef4444';
   ctx.strokeStyle = '#4a5568'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(12, 0); ctx.stroke();
   ctx.fillStyle = '#1e293b'; roundRect(ctx, 10, -5, 18, 10, 2); ctx.fill();
-  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(28, 0, 3, 0, TAU); ctx.fill();
+  ctx.fillStyle = laserColor; ctx.beginPath(); ctx.arc(28, 0, 3, 0, TAU); ctx.fill();
   ctx.strokeStyle = '#5a6a7a'; ctx.lineWidth = 1; ctx.strokeRect(10, -5, 18, 10);
+}
+    else if (h.type === 'L4G250') {
+  // Бензопила
+  ctx.fillStyle = '#4b5563';
+  roundRect(ctx, 8, -6, 22, 12, 2); ctx.fill();
+  ctx.fillStyle = '#9ca3af';
+  ctx.fillRect(28, -4, 14, 8);
+  ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) ctx.strokeRect(30 + i*3, -4, 2, 8);
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.arc(14, 0, 3, 0, TAU); ctx.fill();
 }
   else { 
     if (h.skin === 'princess') {
@@ -4012,30 +4206,40 @@ function drawLasers(){
       ctx.restore();
     }
     // Лазер Дмитрия
-    if (h.type === 'Dmitry' && h.alive && !h.eliminated && h.laserFiring && h.laserCharge > 0) {
-      const chargeFrac = h.laserCharge / DMITRY_LASER_MAX_CHARGE;
-      let maxLen = 900;
-      const sx = h.x, sy = h.y;
-      const ex0 = sx + Math.cos(h.aim) * 900;
-      const ey0 = sy + Math.sin(h.aim) * 900;
-      for (const r of rocks) {
-        const t2 = segCircle(sx, sy, ex0, ey0, r.x, r.y, r.r);
-        if (t2 >= 0) maxLen = Math.min(maxLen, t2 * 900);
-      }
-      const ex = sx + Math.cos(h.aim) * maxLen;
-      const ey = sy + Math.sin(h.aim) * maxLen;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      const width = 8 + chargeFrac * 20;
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
-      ctx.strokeStyle = `rgba(239, 68, 68, ${0.15 + chargeFrac * 0.3})`; ctx.lineWidth = width + 20; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
-      ctx.strokeStyle = `rgba(255, 100, 100, ${0.3 + chargeFrac * 0.4})`; ctx.lineWidth = width + 8; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
-      ctx.strokeStyle = `rgba(255, 200, 200, ${0.6 + chargeFrac * 0.4})`; ctx.lineWidth = width; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, width * 0.4); ctx.stroke();
-      ctx.restore();
-    }
+if (h.type === 'Dmitry' && h.alive && !h.eliminated && h.laserFiring && h.laserCharge > 0) {
+  const chargeFrac = h.laserCharge / DMITRY_LASER_MAX_CHARGE;
+  let maxLen = 900;
+  const sx = h.x, sy = h.y;
+  const ex0 = sx + Math.cos(h.aim) * 900;
+  const ey0 = sy + Math.sin(h.aim) * 900;
+  for (const r of rocks) {
+    const t2 = segCircle(sx, sy, ex0, ey0, r.x, r.y, r.r);
+    if (t2 >= 0) maxLen = Math.min(maxLen, t2 * 900);
+  }
+  const ex = sx + Math.cos(h.aim) * maxLen;
+  const ey = sy + Math.sin(h.aim) * maxLen;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  const width = 8 + chargeFrac * 20;
+  let outerColor, midColor, innerColor;
+  if (h.skin === 'eggnuts') {
+    outerColor = `rgba(255,255,255,${0.15 + chargeFrac * 0.3})`;
+    midColor = `rgba(255,255,255,${0.3 + chargeFrac * 0.4})`;
+    innerColor = `rgba(255,255,255,${0.6 + chargeFrac * 0.4})`;
+  } else {
+    outerColor = `rgba(239, 68, 68, ${0.15 + chargeFrac * 0.3})`;
+    midColor = `rgba(255, 100, 100, ${0.3 + chargeFrac * 0.4})`;
+    innerColor = `rgba(255, 200, 200, ${0.6 + chargeFrac * 0.4})`;
+  }
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
+  ctx.strokeStyle = outerColor; ctx.lineWidth = width + 20; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
+  ctx.strokeStyle = midColor; ctx.lineWidth = width + 8; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
+  ctx.strokeStyle = innerColor; ctx.lineWidth = width; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, width * 0.4); ctx.stroke();
+  ctx.restore();
+}
     // Крюк Фиалки
     if (h.ultActive && h.type === 'Fialka' && h.alive) {
       ctx.save(); ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.hookX, h.hookY);
@@ -4098,6 +4302,23 @@ if (h.type === 'Dmitry' && h.alive && !h.eliminated && h.claw) {
     ctx.strokeStyle = `rgba(79, 214, 160, ${0.3 + pulse * 0.3})`; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
   }
+}
+   // Вращение Лесоруба
+if (h.type === 'L4G250' && h.alive && !h.eliminated && h.ultActive) {
+  const sa = h.spinAngle || 0;
+  ctx.save();
+  ctx.translate(h.x, h.y);
+  ctx.rotate(sa);
+  // Бензопила вокруг
+  ctx.fillStyle = '#9ca3af';
+  ctx.fillRect(60, -8, 40, 16);
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.arc(80, 0, 6, 0, TAU); ctx.fill();
+  ctx.restore();
+  // Круг урона
+  ctx.beginPath(); ctx.arc(h.x, h.y, 90, 0, TAU);
+  ctx.strokeStyle = `rgba(251, 191, 36, ${0.3 + 0.3*Math.sin(performance.now()/100)})`;
+  ctx.lineWidth = 4; ctx.stroke();
 }
   }  // ← закрывает цикл for
 }    // ← закрывает функцию drawLasers
@@ -4235,7 +4456,7 @@ function drawVersionBadge(){
   roundRect(ctx, x, y, w, h, 8); ctx.fill(); ctx.strokeStyle = 'rgba(90,140,180,0.4)'; ctx.lineWidth = 1.5;
   roundRect(ctx, x, y, w, h, 8); ctx.stroke(); ctx.textAlign = 'left'; ctx.font = 'bold 10px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(140,180,215,0.9)'; ctx.fillText('ВЕРСИЯ', x + 10, y + 12);
-  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#7ff0ff'; ctx.fillText('PRE-ALPHA 0.5', x + 10, y + 24);
+  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#7ff0ff'; ctx.fillText('PRE-ALPHA 0.6', x + 10, y + 24);
 }
 
 function render() {
