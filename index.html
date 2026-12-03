@@ -3983,12 +3983,6 @@ ctx.fillRect(-2, -14, 4, 4); // нагрудная деталь
   if (isVasilek) { ctx.fillStyle = '#ffccff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ff4d4d'; ctx.stroke(); }
   else if (isDmitry) { ctx.fillStyle = '#fcd34d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#b45309'; ctx.stroke(); }
    else if (h.type === 'L4G250') {
-// Лицо
-ctx.fillStyle = '#fcd34d';
-ctx.beginPath(); ctx.arc(0, -14, 9, 0, TAU);
-if (isVasilek) { ctx.fillStyle = '#ffccff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ff4d4d'; ctx.stroke(); }
-else if (isDmitry) { ctx.fillStyle = '#fcd34d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#b45309'; ctx.stroke(); }
-else if (h.type === 'L4G250') {
   // Шлем с красным визором
   ctx.fillStyle = '#1f2937';
   ctx.beginPath(); ctx.arc(0, -14, 10, 0, TAU); ctx.fill();
