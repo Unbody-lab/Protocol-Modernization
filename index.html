@@ -3408,7 +3408,6 @@ for (const bot of bots) {
       bot.reloading = bot.reloadTime;
     }
   }
-} else if (bot.type === 'Dmitry') {
     bot.laserFiring = false;
     bot.laserCharge = Math.max(0, (bot.laserCharge || 0) - dt * 2);
   }
