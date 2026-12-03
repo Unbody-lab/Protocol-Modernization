@@ -2954,13 +2954,32 @@ function tryAttack(h, dt = 0.016) {
   }
 
   // Проверка патронов
-  if (h.ammo <= 0) {
-    if (h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
-    return;
+  // Лесоруб — рывок с бензопилой (до проверки патронов)
+if (h.type === 'L4G250') {
+  const dashDist = 90;
+  const nx = h.x + Math.cos(h.aim) * dashDist;
+  const ny = h.y + Math.sin(h.aim) * dashDist;
+  const enemies3 = getAllEnemies(h);
+  for (const e of enemies3) {
+    if (!e.alive) continue;
+    if (pointSegDist(e.x, e.y, h.x, h.y, nx, ny) < e.r + 30) {
+      damage(e, h.dmg * 1.5, h);
+      const ang = Math.atan2(e.y - h.y, e.x - h.x);
+      e.kbx = Math.cos(ang) * 300; e.kby = Math.sin(ang) * 300;
+      spawnHitParticles(e.x, e.y, '#ffd700', 10);
+    }
   }
-  
-  h.ammo--;
-  h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.type === 'Vasilek' ? .6 : (h.type === 'Artem' ? .8 : .5)))) * (h.buffBattery > 0 ? 0.5 : 1);
+  h.x = clamp(nx, 20, WORLD_W - 20);
+  h.y = clamp(ny, 20, WORLD_H - 20);
+  h.attackCd = 0.8; h.swing = 0.4;
+  spawnHitParticles(h.x, h.y, '#ffd700', 8);
+  return;
+}
+if (h.ammo <= 0) {
+  if (h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
+  return;
+}
+h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.type === 'Vasilek' ? .6 : (h.type === 'Artem' ? .8 : .5)))) * (h.buffBattery > 0 ? 0.5 : 1);
   
   if (h.type === 'Vitya') {
     const a = h.aim + (h.isPlayer ? 0 : (Math.random()-.5)*.07);
@@ -3966,20 +3985,19 @@ ctx.fillRect(-2, -14, 4, 4); // нагрудная деталь
    else if (h.type === 'L4G250') {
 // Лицо
 ctx.fillStyle = '#fcd34d';
-ctx.beginPath(); ctx.arc(0, -14, 9, 0, TAU); ctx.fill();
-ctx.lineWidth = 2; ctx.strokeStyle = '#b45309'; ctx.stroke();
-// Волосы жёлтые, зачёсаны направо
-ctx.fillStyle = '#fbbf24';
-ctx.beginPath(); ctx.arc(0, -16, 9, Math.PI, 0); ctx.fill();
-ctx.beginPath(); ctx.ellipse(6, -20, 7, 3, -0.25, 0, TAU); ctx.fill();
-ctx.beginPath(); ctx.ellipse(9, -17, 5, 2, -0.4, 0, TAU); ctx.fill();
-// Красные очки в виде линии
-ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 6;
-ctx.fillStyle = '#ef4444';
-ctx.fillRect(-8, -15.5, 16, 2.5);
-ctx.shadowBlur = 0;
+ctx.beginPath(); ctx.arc(0, -14, 9, 0, TAU);
+if (isVasilek) { ctx.fillStyle = '#ffccff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ff4d4d'; ctx.stroke(); }
+else if (isDmitry) { ctx.fillStyle = '#fcd34d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#b45309'; ctx.stroke(); }
+else if (h.type === 'L4G250') {
+  // Шлем с красным визором
+  ctx.fillStyle = '#1f2937';
+  ctx.beginPath(); ctx.arc(0, -14, 10, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(-7, -16, 14, 4);
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(0, -20, 4, 0, TAU); ctx.fill();
 }
-  else { ctx.fillStyle = isFialka ? '#e2e8f0' : '#fcd34d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = isFialka ? '#94a3b8' : '#b45309'; ctx.stroke(); }
+else { ctx.fillStyle = isFialka ? '#e2e8f0' : '#fcd34d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = isFialka ? '#94a3b8' : '#b45309'; ctx.stroke(); }
 
   // ВОЛОСЫ / КОРОНА / ШЛЕМ
   if (isVitya) {
@@ -4018,6 +4036,18 @@ ctx.shadowBlur = 0;
   ctx.beginPath(); ctx.arc(0, -16, 9, Math.PI, 0); ctx.fill();
   ctx.beginPath(); ctx.arc(-3, -18, 4, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.arc(3, -18, 4, 0, TAU); ctx.fill();
+}
+    else if (h.type === 'L4G250') {
+  // Жёлтые волосы, зачёсаны направо
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(0, -16, 9, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6, -20, 7, 3, -0.25, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(9, -17, 5, 2, -0.4, 0, TAU); ctx.fill();
+  // Красные очки в виде линии
+  ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 6;
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(-8, -15.5, 16, 2.5);
+  ctx.shadowBlur = 0;
 }
   else { 
     if (h.skin === 'princess') {
