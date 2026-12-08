@@ -2942,7 +2942,7 @@ h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.
     h.attackCd = 0.7 * (h.buffBattery > 0 ? 0.5 : 1);
     h.swing = 0.35;
     h.hitCount = (h.hitCount || 0) + 1;
-    const waveRange = 95;
+    const waveRange = 160;
     const waveAngle = 1.1; // ~63 градуса
     let totalDmgDealt = 0;
     for (const e of getAllEnemies(h)) {
@@ -3971,16 +3971,14 @@ ctx.beginPath(); ctx.ellipse(5 + (isWalking ? walk : 0), 18, 6, 4, 0, 0, TAU); c
   }
 else if (isDmitry) {
   if (h.skin === 'eggnuts') {
-    // Чёрная кофта
+    // Чёрная кофта (скин Eggnuts — без изменений)
     g.addColorStop(0, '#1f2937'); g.addColorStop(1, '#000000');
     ctx.beginPath(); ctx.ellipse(0, 2, 10, 13, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = '#374151'; ctx.stroke();
-    // Белые волосы
     ctx.fillStyle = '#f9fafb';
     ctx.beginPath(); ctx.arc(0, -16, 9, Math.PI, 0); ctx.fill();
     ctx.beginPath(); ctx.arc(-4, -19, 5, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(4, -19, 5, 0, TAU); ctx.fill();
-    // Чёрные штаны
     ctx.strokeStyle = '#000000'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-5, 8); ctx.lineTo(-5 - (isWalking ? walk : 0), 16); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(5, 8); ctx.lineTo(5 + (isWalking ? walk : 0), 16); ctx.stroke();
@@ -3988,15 +3986,16 @@ else if (isDmitry) {
     ctx.beginPath(); ctx.ellipse(-5 - (isWalking ? walk : 0), 18, 6, 3, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.ellipse(5 + (isWalking ? walk : 0), 18, 6, 3, 0, 0, TAU); ctx.fill();
   } else {
-    // Чёрная кожаная куртка
-    g.addColorStop(0, '#475569'); g.addColorStop(1, '#111827');
-    ctx.beginPath(); ctx.ellipse(0, 2, 10, 13, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    // СТАРАЯ кофта серая (крупное тело, как было)
+    g.addColorStop(0, '#64748b'); g.addColorStop(1, '#334155');
+    ctx.beginPath(); ctx.ellipse(0, 2, 13, 14, 0, 0, TAU); ctx.fillStyle = g; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = '#1e293b'; ctx.stroke();
+    // Капюшон/ворот
     ctx.fillStyle = '#1e293b';
-    ctx.beginPath(); ctx.moveTo(-7, -7); ctx.quadraticCurveTo(0, -3, 7, -7); ctx.lineTo(7, -3); ctx.quadraticCurveTo(0, 1, -7, -3); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(0,14); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-7,-3); ctx.lineTo(-3,1); ctx.lineTo(-7,5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8, -8); ctx.quadraticCurveTo(0, -4, 8, -8); ctx.lineTo(8, -4); ctx.quadraticCurveTo(0, 0, -8, -4); ctx.closePath(); ctx.fill();
+    // Карман
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+    ctx.strokeRect(-6, 4, 12, 6);
   }
 }
   else if (h.type === 'L4G250') {
@@ -4062,18 +4061,17 @@ else { ctx.fillStyle = isFialka ? '#e2e8f0' : '#fcd34d'; ctx.fill(); ctx.lineWid
   }
    else if (isDmitry) {
   if (h.skin === 'eggnuts') {
-    // Белые волосы для скина Eggnuts
+    // Белые волосы для скина Eggnuts (без изменений)
     ctx.fillStyle = '#f9fafb';
     ctx.beginPath(); ctx.arc(0, -16, 9, Math.PI, 0); ctx.fill();
     ctx.beginPath(); ctx.arc(-4, -19, 5, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(4, -19, 5, 0, TAU); ctx.fill();
   } else {
-    // Прежние волосы Дмитрия (аккуратная укладка, серо-серебристые)
-    const dHair = ctx.createLinearGradient(-6,-25,7,-13);
-    dHair.addColorStop(0,'#e2e8f0'); dHair.addColorStop(1,'#94a3b8');
-    ctx.fillStyle=dHair; ctx.beginPath(); ctx.arc(0,-16,9,Math.PI,0); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(4,-21,7,3,-.2,0,TAU); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(7,-18,4,2,-.15,0,TAU); ctx.fill();
+    // Короткие тёмные волосы (как было раньше)
+    ctx.fillStyle = '#3f2817';
+    ctx.beginPath(); ctx.arc(0, -16, 9, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.arc(-3, -18, 4, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(3, -18, 4, 0, TAU); ctx.fill();
   }
 }
     else if (h.type === 'L4G250') {
