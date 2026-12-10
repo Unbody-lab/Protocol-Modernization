@@ -1837,11 +1837,10 @@ const DEFAULT_DATA = {
 unlockedSkins: { Vitya: ['base'], Lesha: ['base'], Fialka: ['base'], Vasilek: ['base'], Artem: ['base'], Dmitry: ['base'], L4G250: ['base'] },
 selectedSkins: { Vitya: 'base', Lesha: 'base', Fialka: 'base', Vasilek: 'base', Artem: 'base', Dmitry: 'base', L4G250: 'base' },
   friends: [],
-  claimedRewards: [],
-  season2Unlocked: true,  // Сезон 2 сразу открыт
-  season3Unlocked: false   // Сезон 3 закрыт
+ claimedRewards: [],
+season2Unlocked: true,   // Сезон 2 сразу открыт
+season3Unlocked: false   // Сезон 3 откроется при 1000 сферах
 };
-
 let playerData;
 try {
   playerData = JSON.parse(localStorage.getItem('gameData_05'));
@@ -1854,7 +1853,9 @@ try {
   if (!playerData.claimedRewards) playerData.claimedRewards = [];
 // Сезон 2 всегда открыт
 playerData.season2Unlocked = true;
+// Сезон 3 открывается при 1000 сферах
 if (typeof playerData.season3Unlocked === 'undefined') playerData.season3Unlocked = false;
+if (playerData.sferi >= 1000) playerData.season3Unlocked = true;
 } catch(e) { playerData = JSON.parse(JSON.stringify(DEFAULT_DATA)); }
 
 window.playerData = playerData;
@@ -2133,7 +2134,8 @@ function updateUI() {
   document.getElementById('mini-node-50').classList.toggle('unlocked', playerData.sferi >= 50);
   document.getElementById('mini-node-250').classList.toggle('unlocked', playerData.sferi >= 250);
   document.getElementById('mini-node-500').classList.toggle('unlocked', playerData.sferi >= 500);
-  // Прогресс сезона 3
+// Прогресс сезона 3
+if (playerData.sferi >= 1000) playerData.season3Unlocked = true;  // ← АВТО-РАЗБЛОКИРОВКА
 const prog3 = playerData.sferi >= 1000 ? Math.min(100, ((playerData.sferi - 1000) / 1500) * 100) : 0;
 const prog3El = document.getElementById('road-ui-progress-3');
 const prog3Text = document.getElementById('road-ui-progress-text-3');
