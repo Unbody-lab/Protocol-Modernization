@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protocol: Modernization — PRE-ALPHA 0.6</title>
+<title>Protocol: Modernization — PRE-ALPHA 0.6.5</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:#12161c;
@@ -216,7 +216,7 @@
   .speech-bubble.show { opacity: 1; }
   .speech-bubble::after { content: ''; position: absolute; top: 20px; left: -10px; border-width: 8px 10px 8px 0; border-style: solid; border-color: transparent #fff transparent transparent; }
 
-  #mode-modal-card { width:min(1000px, 95vw); }
+  #mode-modal-card { width:min(1200px, 96vw); max-height: 90vh; }  /* было 1000px, 85vh */
   #mode-modal-card h2 { color: #fff; margin-bottom: 20px; font-size: 24px; font-weight: 900; text-align: center; letter-spacing: 2px;}
   
   .mode-grid { display: flex; flex-wrap: nowrap; gap: 20px; overflow-x: auto; padding-bottom: 10px; }
@@ -433,7 +433,108 @@
   }
   .alert-btn:hover { transform: translateY(-2px); }
   .alert-btn:active { transform: translateY(2px); box-shadow: none; }
+/* ====== СЕЗОНЫ В ВЫБОРЕ КАРТ ====== */
+.season-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+.season-tab {
+    padding: 10px 22px; border-radius: 12px; cursor: pointer;
+    background: rgba(255,255,255,0.05); border: 2px solid rgba(90,140,180,0.3);
+    color: #a9c2d8; font-weight: 800; font-size: 14px;
+    transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+    position: relative;
+}
+.season-tab:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.season-tab.active { background: rgba(127,240,255,0.15); border-color: #7ff0ff; color: #7ff0ff; }
+.season-tab.locked { opacity: 0.55; cursor: not-allowed; }
+.season-tab.locked:hover { background: rgba(255,255,255,0.05); color: #a9c2d8; }
+.season-tab .tab-lock { font-size: 14px; }
+.season-tab .tab-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(127,240,255,0.2); font-size: 12px; font-weight: 900;
+}
+.season-tab.active .tab-num { background: #7ff0ff; color: #0a1420; }
+.season-tab.locked .tab-num { background: rgba(100,116,139,0.3); color: #64748b; }
 
+.maps-grid-season {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px; padding: 10px 6px;
+    max-width: 1100px; margin: 0 auto;
+}
+.map-card-season {
+    position: relative; width: 100%; aspect-ratio: 4/5;  /* ← было 16/10, стало выше */
+    border-radius: 18px; cursor: pointer; overflow: hidden;
+    background: rgba(63,169,245,0.08); border: 3px solid rgba(90,140,180,0.3);
+    transition: all 0.25s; display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: 320px;  /* ← минимальная высота */
+}
+.map-card-season:hover { transform: translateY(-6px) scale(1.02); border-color: rgba(127,240,255,0.7); box-shadow: 0 12px 32px rgba(127,240,255,0.25); }
+.map-card-season.selected { border-color: #7ff0ff; box-shadow: 0 0 24px rgba(127,240,255,0.5); }
+.map-card-season .map-bg {
+    position: absolute; inset: 0; z-index: 1;
+    background-size: cover; background-position: center;
+    transition: transform 0.4s;
+    filter: brightness(0.85);
+}
+.map-card-season:hover .map-bg { transform: scale(1.08); filter: brightness(1); }
+.map-card-season::after {
+    content: ''; position: absolute; inset: 0; z-index: 2;
+    background: linear-gradient(to top, rgba(10,15,22,0.95) 0%, rgba(10,15,22,0.5) 50%, transparent 100%);
+    pointer-events: none;
+}
+.map-card-season .map-info {
+    position: relative; z-index: 3; padding: 20px 18px 18px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+}
+.map-card-season .map-name {
+    font-size: 22px; font-weight: 900; color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 12px rgba(127,240,255,0.3);
+    line-height: 1.2;
+}
+.map-card-season .map-desc {
+    font-size: 13px; color: rgba(200,220,240,0.9); line-height: 1.4;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+.map-card-season .map-check {
+    position: absolute; top: 12px; right: 12px; z-index: 4;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid rgba(127,240,255,0.7);
+    background: rgba(10,15,22,0.7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #7ff0ff; font-weight: bold;
+    opacity: 0; transition: all 0.25s;
+}
+.map-card-season.selected .map-check { opacity: 1; background: rgba(127,240,255,0.25); }
+.map-card-season.locked {
+    cursor: not-allowed; opacity: 0.55;
+    border-color: rgba(100,116,139,0.4);
+}
+.map-card-season.locked:hover { transform: none; box-shadow: none; border-color: rgba(100,116,139,0.4); }
+.map-card-season.locked .map-bg { filter: grayscale(0.9) brightness(0.4); }
+.map-card-season .map-lock-overlay {
+    position: absolute; inset: 0; z-index: 5;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(10,15,22,0.6); backdrop-filter: blur(3px);
+    flex-direction: column; gap: 8px;
+}
+.map-card-season.locked .map-lock-overlay { display: flex; }
+.map-lock-icon {
+    font-size: 48px; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.9));
+}
+.map-lock-text {
+    color: #ffd700; font-size: 12px;
+    font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    background: rgba(0,0,0,0.5); padding: 4px 12px; border-radius: 6px;
+    border: 1px solid rgba(255,215,0,0.4);
+}
+.season-locked-notice {
+    text-align: center; padding: 30px 20px;
+    color: #a9c2d8; font-size: 14px;
+    background: rgba(255,255,255,0.03); border-radius: 12px;
+    border: 1px dashed rgba(90,140,180,0.3);
+}
+.season-locked-notice .big-lock { font-size: 48px; display: block; margin-bottom: 10px; opacity: 0.6; }
+.season-locked-notice b { color: #ffd700; }
 </style>
 </head>
 <body>
@@ -480,6 +581,18 @@
 <audio id="bg-music-compcenter" loop><source src="sounds/compcenter.mp3" type="audio/mpeg"></audio>
 <audio id="bg-music-backyard" loop><source src="sounds/backyard.mp3" type="audio/mpeg"></audio>
 <audio id="bg-music-gym" loop><source src="sounds/gym.mp3" type="audio/mpeg"></audio>
+ <!-- Звуки атак -->
+<audio id="snd-pistol" preload="auto"><source src="sounds/pistol.mp3" type="audio/mpeg"></audio>
+<audio id="snd-laser" preload="auto"><source src="sounds/laser.mp3" type="audio/mpeg"></audio>
+<audio id="snd-chainsaw" preload="auto"><source src="sounds/chainsaw.mp3" type="audio/mpeg"></audio>
+<audio id="snd-bomb" preload="auto"><source src="sounds/bomb.mp3" type="audio/mpeg"></audio>
+<audio id="snd-electro-shotgun" preload="auto"><source src="sounds/electro_shotgun.mp3" type="audio/mpeg"></audio>
+<audio id="snd-electro-auto" preload="auto"><source src="sounds/electro_auto.mp3" type="audio/mpeg"></audio>
+<audio id="snd-magic" preload="auto"><source src="sounds/magic.mp3" type="audio/mpeg"></audio>
+<audio id="snd-rocket" preload="auto"><source src="sounds/rocket_launch.mp3" type="audio/mpeg"></audio>
+<audio id="snd-shoot" preload="auto"><source src="sounds/shoot.mp3" type="audio/mpeg"></audio>
+<audio id="snd-ult" preload="auto"><source src="sounds/ult.mp3" type="audio/mpeg"></audio>
+<audio id="snd-step" preload="auto"><source src="sounds/step.mp3" type="audio/mpeg"></audio>
 
 <canvas id="game"></canvas>
 <div id="hint">WASD — движение &nbsp;·&nbsp; ЛКМ — атака &nbsp;·&nbsp; ПРОБЕЛ / ПКМ — ульта &nbsp;·&nbsp; ESC — лобби</div>
@@ -488,7 +601,7 @@
   <div class="screen-bg"></div>
   <div id="start-logo">Protocol: Modernization<small>ПОБЕДИ В ГОРНОМ ТЕХНИКУМЕ</small></div>
   <button id="start-play-btn" onclick="goToLobby()">ИГРАТЬ</button>
-  <div id="start-version">PRE-ALPHA 0.6</div>
+  <div id="start-version">PRE-ALPHA 0.6.5</div>
 </div>
 
 <div id="lobby-screen" class="screen hidden">
@@ -553,14 +666,14 @@
   </div>
 </div>
 
-    <!-- Анонс Дмитрия -->
-    <div class="announce-banner dmitry" onclick="openHeroDetails('Dmitry')">
-  <div class="announce-img" style="background-image:url('img/Dmitriy.jpg'); background-position: center;"></div>
-  <div class="announce-info">
-    <div class="announce-tag">Новый боец</div>
-    <div class="announce-name">Дмитрий</div>
-    <div class="announce-timer">Доступен!</div>
-  </div>
+   <!-- Анонс Ивана -->
+<div class="announce-banner" style="bottom: 240px; border-color: #a855f7; box-shadow: 0 10px 30px rgba(168, 85, 247, 0.2);" onclick="showDev('Иван')">
+    <div class="announce-img" style="background-color: #2a1a3a; border-right-color: #a855f7; display:flex; align-items:center; justify-content:center; font-size:48px; color:#a855f7;">?</div>
+    <div class="announce-info">
+        <div class="announce-tag" style="color: #a855f7;">Скоро</div>
+        <div class="announce-name">Иван</div>
+        <div class="announce-timer" style="color: #a855f7; background: rgba(168,85,247,0.15); border-color: rgba(168,85,247,0.4);">В разработке</div>
+    </div>
 </div>
 
     <div id="lobby-hero-display">
@@ -692,7 +805,16 @@
   <div class="fighter-card-icon"></div>
   <div class="fighter-card-name">L4G250</div>
 </div>
-
+     <div class="fighter-card ivan locked" id="card-ivan" onclick="showDev('Иван')">
+    <div class="fighter-card-level">Ур. 1</div>
+    <div class="fighter-card-icon" style="background-color:#2a1a3a; display:flex; align-items:center; justify-content:center; font-size:48px; color:#a855f7;">?</div>
+    <div class="fighter-card-name">Иван</div>
+    <div class="lock-timer">Скоро в игре</div>
+</div>
+<div class="fighter-card empty" onclick="showDev('НОВЫЕ БОЙЦЫ')">
+    <div class="fighter-card-icon">?</div>
+    <div class="fighter-card-name">Скоро</div>
+</div>
       <div class="fighter-card empty" onclick="showDev('НОВЫЕ БОЙЦЫ')">
         <div class="fighter-card-icon">?</div>
         <div class="fighter-card-name">Скоро</div>
@@ -1124,6 +1246,7 @@
           </div>
           <div class="mode-option-check">✓</div>
         </div>
+       
         
         <div class="mode-option" onclick="selectMode('PVP-Битва', this)">
           <div class="mode-option-icon" style="background-image:url('img/PVP.jpg');"></div>
@@ -1142,40 +1265,40 @@
           </div>
           <div class="mode-option-check">✓</div>
         </div>
+       <div class="mode-option" onclick="showDev('Захват Территории')" style="opacity:0.7; cursor:not-allowed;">
+    <div class="mode-option-icon" style="background-image:url('img/.jpg');"></div>
+    <div class="mode-option-info">
+        <div class="mode-option-name">Захват Территории</div>
+        <div class="mode-option-desc">Захватывайте точки и удерживайте их!</div>
+    </div>
+    <div class="mode-option-check" style="opacity:1; background:rgba(168,85,247,0.3); border-color:#a855f7; color:#c084fc;">🔒</div>
+</div>
       </div>
     </div>
 
-    <!-- ШАГ 2: ВЫБОР КАРТЫ -->
-    <div id="step-map" style="display: none;">
-      <h2 style="color: #7ff0ff;">ВЫБЕРИТЕ КАРТУ</h2>
-      <div class="mode-grid" style="justify-content: center;">
-        <!-- Карта 1 -->
-        <div class="mode-option selected" onclick="confirmMapAndStart('Компьютерный центр')">
-          <div class="mode-option-icon map-icon-1"></div>
-          <div class="mode-option-info">
-            <div class="mode-option-name">Компьютерный центр</div>
-            <div class="mode-option-desc">Тесные коридоры и серверные</div>
-          </div>
-        </div>
-        <!-- Карта 2 -->
-        <div class="mode-option" onclick="confirmMapAndStart('Задний двор')">
-          <div class="mode-option-icon map-icon-2"></div>
-          <div class="mode-option-info">
-            <div class="mode-option-name">Задний двор</div>
-            <div class="mode-option-desc">Открытая местность и ящики</div>
-          </div>
-        </div>
-        <!-- Карта 3 -->
-        <div class="mode-option" onclick="confirmMapAndStart('Спортзал')">
-          <div class="mode-option-icon map-icon-3"></div>
-          <div class="mode-option-info">
-            <div class="mode-option-name">Спортзал</div>
-            <div class="mode-option-desc">Много укрытий и снарядов</div>
-          </div>
-        </div>
-      </div>
-      <button class="step-btn" style="background: rgba(255,255,255,0.1); color:#fff; box-shadow: none; margin-top: 10px;" onclick="goBackToMode()">НАЗАД</button>
+   <!-- ШАГ 2: ВЫБОР КАРТЫ (С СЕЗОНАМИ) -->
+<div id="step-map" style="display: none;">
+<h2 style="color: #7ff0ff;">ВЫБЕРИТЕ КАРТУ</h2>
+
+<!-- Табы сезонов -->
+<div class="season-tabs" id="season-tabs">
+    <div class="season-tab active" data-season="1" onclick="selectMapSeason(1, this)">
+        <span class="tab-num">1</span> Горный Техникум
     </div>
+    <div class="season-tab" data-season="2" onclick="selectMapSeason(2, this)">
+        <span class="tab-num">2</span> ТЦ Калина
+    </div>
+    <div class="season-tab locked" data-season="3" onclick="selectMapSeason(3, this)">
+        <span class="tab-num">3</span> Машзавод
+        <span class="tab-lock">🔒</span>
+    </div>
+</div>
+
+<!-- Контейнер для карт каждого сезона -->
+<div id="maps-container"></div>
+
+<button class="step-btn" style="background: rgba(255,255,255,0.1); color:#fff; box-shadow: none; margin-top: 10px;" onclick="goBackToMode()">НАЗАД</button>
+</div>
 
   </div>
 </div>
@@ -1540,6 +1663,22 @@
     <button class="modal-close" onclick="closeNewsModal()">✕</button>
     <h2>НОВОСТИ</h2>
     <div class="news-content">
+     <div class="news-block" style="border-left-color: #a855f7;">
+    <div class="news-img" style="background: linear-gradient(135deg,#2a1a3a,#4a2a6a); display:flex; align-items:center; justify-content:center; font-size:48px; color:#c084fc;">?</div>
+    <div class="news-info">
+        <div class="news-date" style="color: #a855f7;">ОБНОВЛЕНИЕ 0.6.5 · АНОНС</div>
+        <div class="news-title">Новый боец: Иван!</div>
+        <div class="news-text">Таинственный боец Иван уже в разработке! Следите за обновлениями — совсем скоро он вступит в битву. Подробности и характеристики будут раскрыты позже.</div>
+    </div>
+</div>
+<div class="news-block" style="border-left-color: #fbbf24;">
+    <div class="news-img" style="background-image: url('img/L4G250.jpg');"></div>
+    <div class="news-info">
+        <div class="news-date" style="color: #fbbf24;">ОБНОВЛЕНИЕ 0.6</div>
+        <div class="news-title">Новый боец: L4G250 «Лесоруб»!</div>
+        <div class="news-text">Безумный танк с бензопилой! Его атаки наносят урон по площади и вызывают кровотечение, а на третьем ударе — лечат его. Ульта запускает 4 диска пилы во все стороны!</div>
+    </div>
+</div>
      <div class="news-block" style="border-left-color: #7ff0ff;">
   <div class="news-img" style="background-image: url('img/Dmitriy.jpg');"></div>
   <div class="news-info">
@@ -1643,27 +1782,38 @@ function initAudio() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
+// Мапа: тип звука → ID аудио-элемента
+const SOUND_MAP = {
+  'pistol':           'snd-pistol',
+  'laser':            'snd-laser',
+  'chainsaw':         'snd-chainsaw',
+  'bomb':             'snd-bomb',
+  'electro_shotgun':  'snd-electro-shotgun',
+  'electro_auto':     'snd-electro-auto',
+  'magic':            'snd-magic',
+  'rocket_launch':    'snd-rocket',
+  'shoot':            'snd-shoot',
+  'ult':              'snd-ult',
+  'step':             'snd-step'
+};
+
 function playSound(type) {
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  const now = audioCtx.currentTime;
+  const id = SOUND_MAP[type];
+  if (!id) return;
   
-  if (type === 'shoot') {
-    osc.type = 'square'; osc.frequency.setValueAtTime(400, now); osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
-    gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-    osc.start(now); osc.stop(now + 0.1);
-  } else if (type === 'ult') {
-    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, now); osc.frequency.linearRampToValueAtTime(800, now + 0.3);
-    gain.gain.setValueAtTime(0.15, now); gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
-    osc.start(now); osc.stop(now + 0.3);
-  } else if (type === 'step') {
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(150, now); osc.frequency.exponentialRampToValueAtTime(50, now + 0.05);
-    gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-    osc.start(now); osc.stop(now + 0.05);
-  }
+  const original = document.getElementById(id);
+  if (!original) return;
+
+  // Клонируем элемент, чтобы звуки могли накладываться друг на друга 
+  // (важно для стрельбы и взрывов)
+  const clone = original.cloneNode(true);
+  clone.volume = 0.4; // Громкость (0.0 - 1.0). Настройте под себя!
+  
+  // Если файла нет или ошибка загрузки — просто игнорируем
+  clone.play().catch(() => {}); 
+  
+  // Удаляем клон после воспроизведения, чтобы не забивать память
+  clone.addEventListener('ended', () => clone.remove());
 }
 
 // --- ФРАЗЫ ГЕРОЕВ ---
@@ -1691,6 +1841,7 @@ selectedSkins: { Vitya: 'base', Lesha: 'base', Fialka: 'base', Vasilek: 'base', 
   friends: [],
   claimedRewards: [],
   season2Unlocked: true  // Сезон 2 сразу открыт
+  season3Unlocked: false   // Сезон 3 закрыт
 };
 
 let playerData;
@@ -1703,8 +1854,9 @@ try {
   for (const k in DEFAULT_DATA.selectedSkins) if (!(k in playerData.selectedSkins)) playerData.selectedSkins[k] = 'base';
   if (!playerData.friends) playerData.friends = [];
   if (!playerData.claimedRewards) playerData.claimedRewards = [];
-  // Сезон 2 всегда открыт
-  playerData.season2Unlocked = true;
+// Сезон 2 всегда открыт
+playerData.season2Unlocked = true;
+if (typeof playerData.season3Unlocked === 'undefined') playerData.season3Unlocked = false;
 } catch(e) { playerData = JSON.parse(JSON.stringify(DEFAULT_DATA)); }
 
 window.playerData = playerData;
@@ -1752,6 +1904,40 @@ L4G250: {
 }
 };
 
+ // ====== СЕЗОНЫ И КАРТЫ ======
+const SEASONS_DATA = {
+    1: {
+        name: 'Сезон 1: Горный Техникум',
+        unlocked: true, // всегда открыт
+        maps: [
+            { id: 'compcenter', name: 'Компьютерный центр', desc: 'Тесные коридоры и серверные', icon: 'img/CompCenter.jpg', bg: '#2a1a3a' },
+            { id: 'backyard',   name: 'Задний двор',         desc: 'Открытая местность и ящики', icon: 'img/Backyard.jpg',   bg: '#1a3a2a' },
+            { id: 'gym',        name: 'Спортзал',            desc: 'Много укрытий и снарядов',   icon: 'img/Gym.jpg',        bg: '#3a2a1a' }
+        ]
+    },
+    2: {
+        name: 'Сезон 2: ТЦ Калина',
+        unlocked: true, // season2Unlocked в playerData
+        maps: [
+            { id: 'parking',  name: 'Парковка',        desc: 'Ряды машин и узкие проезды',      icon: 'img/Parking.jpg',  bg: '#2a2a3a' },
+            { id: 'warehouse',name: 'Склад',           desc: 'Высокие стеллажи и тёмные углы',  icon: 'img/Warehouse.jpg',bg: '#3a2a2a' },
+            { id: 'mall',     name: 'Торговый центр',  desc: 'Эскалаторы и витрины магазинов',  icon: 'img/Mall.jpg',     bg: '#1a2a3a' },
+            { id: 'foodcourt',name: 'Фудкорт',         desc: 'Столики, фастфуд и хаос',         icon: 'img/Foodcourt.jpg',bg: '#3a3a1a' }
+        ]
+    },
+    3: {
+        name: 'Сезон 3: Машзавод',
+        unlocked: false, // season3Unlocked в playerData
+        maps: [
+            { id: 'square',    name: 'Площадь',          desc: 'Открытое пространство с фонтаном', icon: 'img/Square.jpg',    bg: '#2a1a2a' },
+            { id: 'alley',     name: 'Подворотня',       desc: 'Тёмные переулки и мусорные баки',  icon: 'img/Alley.jpg',     bg: '#1a1a2a' },
+            { id: 'palace',    name: 'Дворец культуры',  desc: 'Колонны, сцена и бархатные шторы', icon: 'img/Palace.jpg',    bg: '#3a1a2a' },
+            { id: 'courtyard', name: 'Двор',             desc: 'Детская площадка и лавочки',       icon: 'img/Courtyard.jpg', bg: '#2a3a1a' }
+        ]
+    }
+};
+let currentMapSeason = 1;
+let selectedMapId = 'compcenter';
 const AVATAR_OPTIONS = ['Avatar1', 'Avatar2', 'Avatar3', 'Avatar4', 'Avatar5'];
 
 function getHeroStats(type) {
@@ -2431,19 +2617,20 @@ function playLobbyMusic() {
 }
 
 function playBattleMusic() {
-  bgMusicLobby.pause();
-  bgMusicCompCenter.pause();
-  bgMusicBackyard.pause();
-  bgMusicGym.pause();
-  
-  let track = bgMusicBattle;
-  if (currentMap === 'Компьютерный центр') track = bgMusicCompCenter;
-  else if (currentMap === 'Задний двор') track = bgMusicBackyard;
-  else if (currentMap === 'Спортзал') track = bgMusicGym;
-  
-  track.currentTime = 0;
-  track.volume = 0.5;
-  track.play().catch(e=>{});
+    bgMusicLobby.pause();
+    bgMusicCompCenter.pause();
+    bgMusicBackyard.pause();
+    bgMusicGym.pause();
+    let track = bgMusicBattle;
+    // Сезон 1
+    if (currentMap === 'Компьютерный центр') track = bgMusicCompCenter;
+    else if (currentMap === 'Задний двор') track = bgMusicBackyard;
+    else if (currentMap === 'Спортзал') track = bgMusicGym;
+    // Сезон 2 и 3 — пока используют fallback battle.mp3
+    // (можно добавить отдельные треки позже)
+    track.currentTime = 0;
+    track.volume = 0.5;
+    track.play().catch(e=>{});
 }
 
 window.goToLobby = function(){ startScreen.classList.add('hidden'); lobbyScreen.classList.remove('hidden'); playLobbyMusic(); updateLobbySelection(); updateUI(); initAudio(); };
@@ -2517,11 +2704,24 @@ else { document.getElementById('card-artem').classList.add('selected'); }
   });
 }
 
-window.openModeModal = function(){ 
-  modeModal.classList.add('show'); 
-  document.getElementById('step-mode').style.display = 'block';
-  document.getElementById('step-map').style.display = 'none';
+window.openModeModal = function(){
+    modeModal.classList.add('show');
+    document.getElementById('step-mode').style.display = 'block';
+    document.getElementById('step-map').style.display = 'none';
+    // Обновляем состояние табов сезонов
+    updateSeasonTabsState();
 };
+
+function updateSeasonTabsState() {
+    document.querySelectorAll('.season-tab').forEach(tab => {
+        const s = parseInt(tab.dataset.season);
+        if (s === 3 && !playerData.season3Unlocked) {
+            tab.classList.add('locked');
+        } else {
+            tab.classList.remove('locked');
+        }
+    });
+}
 window.closeModeModal = function(){ modeModal.classList.remove('show'); };
 window.openNewsModal = function(){ newsModal.classList.add('show'); };
 window.closeNewsModal = function(){ newsModal.classList.remove('show'); };
@@ -2553,11 +2753,14 @@ function updateSeasonView() {
   document.getElementById('arrow-right').classList.toggle('hidden', currentSeason >= 2);
 }
 
-// ОБНОВЛЕННЫЙ ВЫБОР РЖИМА (СРАЗУ К КАРТЕ)
+// ОБНОВЛЕННЫЙ ВЫБОР РЕЖИМА (СРАЗУ К КАРТЕ)
 window.selectMode = function(name, el){
-  currentMode = name;
-  document.getElementById('step-mode').style.display = 'none';
-  document.getElementById('step-map').style.display = 'block';
+    currentMode = name;
+    document.getElementById('step-mode').style.display = 'none';
+    document.getElementById('step-map').style.display = 'block';
+    // Рендерим карты текущего сезона
+    updateSeasonTabsState();
+    renderMapsForSeason(currentMapSeason);
 };
 
 window.goBackToMode = function() {
@@ -2565,12 +2768,73 @@ window.goBackToMode = function() {
   document.getElementById('step-map').style.display = 'none';
 };
 
+// ====== ВЫБОР СЕЗОНА В МЕНЮ КАРТ ======
+window.selectMapSeason = function(seasonNum, el) {
+    // Проверка: открыт ли сезон
+    if (seasonNum === 3 && !playerData.season3Unlocked) {
+        showAlert('🔒', 'Сезон закрыт', 'Достигните <b>1000 Сфер</b> на Дороге Славы, чтобы открыть <b>Сезон 3: Машзавод</b>!');
+        return;
+    }
+    if (seasonNum === 2 && !playerData.season2Unlocked) {
+        showAlert('🔒', 'Сезон закрыт', 'Достигните <b>500 Сфер</b>, чтобы открыть <b>Сезон 2: ТЦ Калина</b>!');
+        return;
+    }
+    currentMapSeason = seasonNum;
+    // Обновляем активный таб
+    document.querySelectorAll('.season-tab').forEach(t => t.classList.remove('active'));
+    if (el) el.classList.add('active');
+    renderMapsForSeason(seasonNum);
+};
+
+function renderMapsForSeason(seasonNum) {
+    const container = document.getElementById('maps-container');
+    container.innerHTML = '';
+    const season = SEASONS_DATA[seasonNum];
+    if (!season) return;
+    // Проверка открытия сезона
+    const isUnlocked = seasonNum === 1 ? true :
+                       seasonNum === 2 ? playerData.season2Unlocked :
+                       seasonNum === 3 ? playerData.season3Unlocked : false;
+    if (!isUnlocked) {
+        const reqSferi = seasonNum === 2 ? 500 : 1000;
+        container.innerHTML = `
+            <div class="season-locked-notice">
+                <span class="big-lock">🔒</span>
+                Этот сезон откроется при достижении <b>${reqSferi} Сфер</b> на Дороге Славы.<br>
+                Ваш прогресс: <b>${playerData.sferi} / ${reqSferi}</b>
+            </div>
+        `;
+        return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'maps-grid-season';
+    season.maps.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'map-card-season' + (selectedMapId === m.id && currentMapSeason === seasonNum ? ' selected' : '');
+        card.onclick = () => {
+            selectedMapId = m.id;
+            currentMapSeason = seasonNum;
+            confirmMapAndStart(m.name);
+        };
+        card.innerHTML = `
+            <div class="map-bg" style="background-image: url('${m.icon}'); background-color: ${m.bg};"></div>
+            <div class="map-info">
+                <div class="map-name">${m.name}</div>
+                <div class="map-desc">${m.desc}</div>
+            </div>
+            <div class="map-check">✓</div>
+        `;
+        grid.appendChild(card);
+    });
+    container.appendChild(grid);
+}
+
 // ПРИ КЛИКЕ НА КАРТУ - СРАЗУ СТАРТ
 window.confirmMapAndStart = function(mapName) {
-  currentMap = mapName;
-  modeLabel.textContent = 'Режим: ' + currentMode + ' (' + currentMap + ')';
-  closeModeModal();
-  startGame();
+    currentMap = mapName;
+    modeLabel.textContent = 'Режим: ' + currentMode + ' (' + currentMap + ')';
+    closeModeModal();
+    startGame();
 };
 
 window.startGame = function(){
@@ -2886,7 +3150,7 @@ function fireDmitryBurst(h) {
   h.laserFiring = false; h.laserCharge = 0;
   h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
   h.attackCd = 0.2;
-  if (h.isPlayer) playSound('shoot');
+  if (h.isPlayer) playSound('laser');
 }
 
 function tryAttack(h, dt = 0.016) {
@@ -2913,7 +3177,6 @@ function tryAttack(h, dt = 0.016) {
   // === ОБЫЧНЫЕ АТАКИ (Витя, Леша, Фиалка и т.д.) ===
   const enemies = getAllEnemies(h);
   let target = null, best = Infinity;
-  
   for (const e of enemies) {
     if (!e.alive) continue;
     const d = Math.hypot(h.x - e.x, h.y - e.y) - e.r;
@@ -2932,18 +3195,22 @@ function tryAttack(h, dt = 0.016) {
   }
 
   // Проверка патронов
-if (h.ammo <= 0) {
-  if (h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
-  return;
-}
-h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.type === 'Vasilek' ? .6 : (h.type === 'Artem' ? .8 : .5)))) * (h.buffBattery > 0 ? 0.5 : 1);
+  if (h.ammo <= 0) {
+    if (h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
+    return;
+  }
+
+  h.ammo--;
+  h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.type === 'Vasilek' ? .6 : (h.type === 'Artem' ? .8 : .5)))) * (h.buffBattery > 0 ? 0.5 : 1);
+
   // Лесоруб — волна бензопилы + лечение на 3-м ударе
   if (h.type === 'L4G250') {
     h.attackCd = 0.7 * (h.buffBattery > 0 ? 0.5 : 1);
-    h.swing = 0.35;
+    h.swing = 0.55;
+    h.sawSwing = 0.55; // ← для визуального взмаха пилы
     h.hitCount = (h.hitCount || 0) + 1;
     const waveRange = 160;
-    const waveAngle = 1.1; // ~63 градуса
+    const waveAngle = 1.1;
     let totalDmgDealt = 0;
     for (const e of getAllEnemies(h)) {
       if (!e.alive) continue;
@@ -2959,10 +3226,8 @@ h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.
       const a = Math.atan2(e.y - h.y, e.x - h.x);
       e.kbx = Math.cos(a) * 220; e.kby = Math.sin(a) * 220;
       spawnHitParticles(e.x, e.y, '#fbbf24', 8);
-      // Кровотечение
       e.bleed = Math.max(e.bleed || 0, 2.5);
     }
-    // На третий удар — лечение от нанесённого урона
     if (h.hitCount >= 3) {
       h.hitCount = 0;
       if (totalDmgDealt > 0 && h.alive) {
@@ -2971,21 +3236,20 @@ h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.
         spawnHitParticles(h.x, h.y, '#4ade80', 12);
       }
     }
-    // Визуальная волна
     spawnHitParticles(h.x + Math.cos(h.aim)*40, h.y + Math.sin(h.aim)*40, '#facc15', 10);
     if (h.ammo <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
-    if (h.isPlayer) playSound('shoot');
+    if (h.isPlayer) playSound('chainsaw'); // ✅ ЗВУК БЕНЗОПИЛЫ
     return;
   }
 
-  
   if (h.type === 'Vitya') {
     const a = h.aim + (h.isPlayer ? 0 : (Math.random()-.5)*.07);
     bullets.push({ x: h.x + Math.cos(a)*30, y: h.y + Math.sin(a)*30, vx: Math.cos(a)*900, vy: Math.sin(a)*900, r: 7, dmg: h.dmg, life: 0.9, type: 'bullet', owner: h, color: h.color });
     spawnHitParticles(h.x + Math.cos(a)*32, h.y + Math.sin(a)*32, '#d8f2ff', 4);
+    if (h.isPlayer) playSound('pistol'); // ✅ ЗВУК ПИСТОЛЕТА
   } else if (h.type === 'Lesha') {
     h.shootCount++;
-    const isPoison = (h.shootCount % 2 === 0); 
+    const isPoison = (h.shootCount % 2 === 0);
     const isTriple = (h.shootCount % 3 === 0);
     let tx, ty;
     if (h.isPlayer) {
@@ -3000,10 +3264,12 @@ h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.
       const bType = h.skin === 'volley' ? 'volleyball' : 'bomb';
       bullets.push({ x: h.x, y: h.y, tx: tx, ty: ty, vx: Math.cos(a) * 1100, vy: Math.sin(a) * 1100, r: 10, dmg: h.dmg, life: 1.0, type: bType, poison: isPoison, exploded: false, owner: h, color: h.color });
     }
+    if (h.isPlayer) playSound('bomb'); // ✅ ДОБАВЛЕНО: ЗВУК БОМБЫ
   } else if (h.type === 'Fialka') {
     const a = h.aim + (h.isPlayer ? 0 : (Math.random()-.5)*.07);
     bullets.push({ x: h.x + Math.cos(a)*30, y: h.y + Math.sin(a)*30, vx: Math.cos(a)*800, vy: Math.sin(a)*800, r: 8, dmg: h.dmg, life: 0.9, type: 'chain_bolt', chained: [], owner: h, color: h.color });
     spawnHitParticles(h.x + Math.cos(a)*32, h.y + Math.sin(a)*32, '#d8b4fe', 4);
+    if (h.isPlayer) playSound('electro_shotgun'); // ✅ ОСТАВЛЕНО КАК БЫЛО (электродробовик-звук для Фиалки)
   } else if (h.type === 'Vasilek') {
     h.attackCd = 0.5 * (h.buffBattery > 0 ? 0.5 : 1);
     for (let i = 0; i < 4; i++) {
@@ -3012,6 +3278,7 @@ h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.
       bullets.push({ x: h.x + Math.cos(a)*30, y: h.y + Math.sin(a)*30, vx: Math.cos(a)*1000, vy: Math.sin(a)*1000, r: 5, dmg: h.dmg, life: 0.8, type: 'bullet', owner: h, color: h.color });
     }
     spawnHitParticles(h.x + Math.cos(h.aim)*32, h.y + Math.sin(h.aim)*32, h.color, 6);
+    if (h.isPlayer) playSound('electro_auto'); // ✅ ОСТАВЛЕНО КАК БЫЛО (электроавтомат-звук для Василька)
   } else if (h.type === 'Artem') {
     const a = h.aim + (h.isPlayer ? 0 : (Math.random()-.5)*.1);
     let bType = 'homing', bColor = '#ff66cc';
@@ -3019,10 +3286,11 @@ h.ammo--; h.attackCd = (h.type === 'Vitya' ? .4 : (h.type === 'Lesha' ? .7 : (h.
     else if (h.skin === 'bartender') { bType = 'glass'; bColor = '#ffccaa'; }
     bullets.push({ x: h.x, y: h.y, vx: Math.cos(a)*450, vy: Math.sin(a)*450, r: 10, dmg: h.dmg, life: 3.0, type: bType, owner: h, color: bColor, target: null, orbitAngle: 0, orbiting: false });
     spawnHitParticles(h.x + Math.cos(a)*30, h.y + Math.sin(a)*30, bColor, 6);
+    if (h.isPlayer) playSound('magic'); // ✅ ЗВУК МАГИИ
   }
 
   if (h.ammo <= 0 && h.reloading <= 0) h.reloading = h.reloadTime * (h.buffBattery > 0 ? 0.5 : 1);
-  if (h.isPlayer) playSound('shoot');
+  // ❌ УДАЛЕНО: if (h.isPlayer) playSound('shoot'); — чтобы не было дублирования звуков
 }
 
 function activateUlt(h) {
@@ -3059,13 +3327,19 @@ function activateUlt(h) {
   } else if (h.type === 'Dmitry') {
     h.ultActive = false;
     if (h.claw) spawnHitParticles(h.claw.x, h.claw.y, '#a8b8c8', 15);
+    // Установка с одной клешней (обновление 0.6.5)
     h.claw = {
-      x: h.x + Math.cos(h.aim) * 80,
-      y: h.y + Math.sin(h.aim) * 80,
-      hp: 300, maxHp: 300, r: 55,
-      pulseTimer: 0
+        x: h.x + Math.cos(h.aim) * 90,
+        y: h.y + Math.sin(h.aim) * 90,
+        hp: 400, maxHp: 400, r: 50,
+        pulseTimer: 0,
+        lifetime: 18.0,        // ← 18 секунд жизни
+        rocketCooldown: 0,     // ← перезарядка ракет
+        revealTimer: 0,        // ← таймер раскрытия врагов
+        isRevealing: true      // ← установка активна и раскрывает
     };
-  } else if (h.type === 'L4G250') {
+    if (h.isPlayer) playSound('ult');
+} else if (h.type === 'L4G250') {
     h.ultActive = false; // мгновенная ульта — диски пилы
     // 4 диска: Север, Юг, Запад, Восток
     const dirs = [ -Math.PI/2, Math.PI/2, Math.PI, 0 ]; // N S W E
@@ -3130,7 +3404,8 @@ function updateBot(bot, dt) {
   }
 
   bot.attackCd = Math.max(0, bot.attackCd - dt);
-  bot.swing = Math.max(0, bot.swing - dt);
+bot.swing = Math.max(0, bot.swing - dt);
+if (bot.sawSwing) bot.sawSwing = Math.max(0, bot.sawSwing - dt);
   
   if (bot.reloading > 0) {
     bot.reloading -= dt;
@@ -3450,14 +3725,16 @@ function update(dt) {
   }
 
   // === КУЛДАУНЫ И ПЕРЕЗАРЯДКА ИГРОКА ===
-  player.attackCd = Math.max(0, player.attackCd - dt); 
-  player.swing = Math.max(0, player.swing - dt);
+  player.attackCd = Math.max(0, player.attackCd - dt);
+player.swing = Math.max(0, player.swing - dt);
+if (player.sawSwing) player.sawSwing = Math.max(0, player.sawSwing - dt);
   
   if (player.reloading > 0) { 
     const reloadMult = player.buffBattery > 0 ? 2.0 : 1.0;
     player.reloading -= dt * reloadMult; 
     if (player.reloading <= 0) { player.reloading = 0; player.ammo = player.maxAmmo; } 
   }
+ if (player.revealed > 0) player.revealed -= dt;
   if (player.poison > 0) {
     player.poison -= dt; player.poisonTick = (player.poisonTick || 0) + dt;
     if (player.poisonTick > 0.5) { player.poisonTick = 0; damage(player, 3, null); spawnHitParticles(player.x, player.y, '#5cff5c', 3); }
@@ -3470,6 +3747,7 @@ function update(dt) {
   // === ОБНОВЛЕНИЕ БОТОВ ===
   for (const bot of bots) {
     updateBot(bot, dt);
+   if (bot.revealed > 0) bot.revealed -= dt;
     if (bot.poison > 0) {
       bot.poison -= dt; bot.poisonTick = (bot.poisonTick || 0) + dt;
       if (bot.poisonTick > 0.5) { bot.poisonTick = 0; damage(bot, 3, null); spawnHitParticles(bot.x, bot.y, '#5cff5c', 3); }
@@ -3483,23 +3761,49 @@ function update(dt) {
   // === УЛЬТА ИГРОКА ===
   if ((keys['Space'] || mouse.rightDown) && player.ult >= 100 && !player.ultActive && player.alive && player.stun <= 0) activateUlt(player);
 
-  // === КЛЕШНИ ДМИТРИЯ ===
-  for (const h of [player, ...bots]) {
+ // === УСТАНОВКА ДМИТРИЯ (обновление 0.6.5) ===
+for (const h of [player, ...bots]) {
     if (!h.claw) continue;
     if (!h.alive) { h.claw = null; continue; }
+    // Таймер жизни — 18 секунд
+    h.claw.lifetime -= dt;
+    if (h.claw.lifetime <= 0 || h.claw.hp <= 0) {
+        spawnHitParticles(h.claw.x, h.claw.y, '#a8b8c8', 30);
+        if (h.isPlayer) playSound('bomb');
+        h.claw = null;
+        continue;
+    }
     h.claw.pulseTimer += dt;
-    if (h.claw.pulseTimer >= 0.5) {
-      h.claw.pulseTimer = 0;
-      if (Math.hypot(h.x - h.claw.x, h.y - h.claw.y) < 240) {
-        if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + 12);
-        h.buffDiamond = Math.max(h.buffDiamond, 1.0);
-      }
+    // Раскрытие врагов в радиусе 350 — враги получают маркер
+    const revealRange = 350;
+    const allEnemies = h === player ? bots.filter(b => b.alive && !b.eliminated) : [player, ...bots.filter(b => b !== h && b.alive && !b.eliminated)];
+    for (const e of allEnemies) {
+        if (Math.hypot(e.x - h.claw.x, e.y - h.claw.y) < revealRange) {
+            e.revealed = Math.max(e.revealed || 0, 1.5); // маркер на 1.5 сек
+        }
     }
-    if (h.claw.hp <= 0) {
-      spawnHitParticles(h.claw.x, h.claw.y, '#a8b8c8', 25);
-      h.claw = null;
+    // Выпуск ракет при приближении врага (дистанция < 180)
+    h.claw.rocketCooldown -= dt;
+    if (h.claw.rocketCooldown <= 0) {
+        let closestEnemy = null, closestDist = 180;
+        for (const e of allEnemies) {
+            const d = Math.hypot(e.x - h.claw.x, e.y - h.claw.y);
+            if (d < closestDist) { closestDist = d; closestEnemy = e; }
+        }
+        if (closestEnemy) {
+            const ang = Math.atan2(closestEnemy.y - h.claw.y, closestEnemy.x - h.claw.x);
+            bullets.push({
+                x: h.claw.x, y: h.claw.y,
+                vx: Math.cos(ang) * 700, vy: Math.sin(ang) * 700,
+                r: 9, dmg: 35, life: 1.8,
+                type: 'claw_rocket', owner: h, color: '#ef4444',
+                target: closestEnemy
+            });
+            h.claw.rocketCooldown = 1.2; // раз в 1.2 сек
+            if (h.isPlayer) playSound('rocket_launch');
+        }
     }
-  }
+}
 
   // === ПУЛИ И СНАРЯДЫ ===
   for (let i = bullets.length - 1; i >= 0; i--) {
@@ -3516,7 +3820,44 @@ function update(dt) {
       }
     }
     if (clawHit) { bullets.splice(i, 1); continue; }
-    
+    // Ракета установки Дмитрия (самонаведение)
+if (b.type === 'claw_rocket') {
+    b.life -= dt;
+    if (b.life <= 0) { spawnHitParticles(b.x, b.y, '#ef4444', 10); bullets.splice(i, 1); continue; }
+    // Самонаведение
+    if (!b.target || !b.target.alive) {
+        const enemies = getAllEnemies(b.owner);
+        let closest = null, minD = 500;
+        for (const e of enemies) { const d = Math.hypot(b.x - e.x, b.y - e.y); if (d < minD) { minD = d; closest = e; } }
+        b.target = closest;
+    }
+    if (b.target) {
+        const ang = Math.atan2(b.target.y - b.y, b.target.x - b.x);
+        b.vx += Math.cos(ang) * 1800 * dt;
+        b.vy += Math.sin(ang) * 1800 * dt;
+        const sp = Math.hypot(b.vx, b.vy);
+        if (sp > 900) { b.vx = b.vx/sp*900; b.vy = b.vy/sp*900; }
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    // След
+    if (Math.random() < 0.6) particles.push({ x: b.x, y: b.y, vx: (Math.random()-.5)*40, vy: (Math.random()-.5)*40, life: 0.4, max: 0.4, color: '#ff9999', r: 3 });
+    // Попадание
+    let hit = false;
+    const enemies = getAllEnemies(b.owner);
+    for (const e of enemies) {
+        if (!e.alive) continue;
+        if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + b.r) {
+            damage(e, b.dmg, b.owner);
+            spawnHitParticles(b.x, b.y, '#ef4444', 14);
+            hit = true; break;
+        }
+    }
+    if (hit) { bullets.splice(i, 1); continue; }
+    // Столкновение с препятствиями
+    for (const r of rocks) { if (Math.hypot(b.x - r.x, b.y - r.y) < r.r + b.r) { spawnHitParticles(b.x, b.y, '#ef4444', 8); bullets.splice(i, 1); hit = true; break; } }
+    if (hit) continue;
+    continue;
+}
     if (b.type === 'homing' || b.type === 'syringe' || b.type === 'glass') {
       b.life -= dt;
       if (b.life <= 0) { bullets.splice(i, 1); continue; }
@@ -4180,7 +4521,26 @@ ctx.beginPath(); ctx.arc(13, 0, 3, 0, TAU); ctx.fill();
   if (h.swing > 0){ const st = 1 - h.swing / .25; const baseA = h.aim - 1.1 + st*2.1; ctx.beginPath(); ctx.arc(0, 0, 19*1.95, baseA - .95, baseA + .45); ctx.strokeStyle = 'rgba(255,236,180,' + (.75 * (1 - st)) + ')'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.stroke(); }
 
   ctx.restore();
-
+ // Маркер раскрытого врага (от установки Дмитрия)
+if (h.revealed && h.revealed > 0 && !h.isPlayer) {
+    ctx.save();
+    const t2 = performance.now() / 1000;
+    const pulse = 0.5 + 0.5 * Math.sin(t2 * 8);
+    ctx.beginPath();
+    ctx.arc(0, 0, 32 + pulse * 4, 0, TAU);
+    ctx.strokeStyle = `rgba(239, 68, 68, ${0.7 + pulse * 0.3})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // Треугольник-маркер сверху
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(0, -40);
+    ctx.lineTo(-6, -30);
+    ctx.lineTo(6, -30);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
   const bw = 54, bh = 8; const bx = h.x - bw/2, by = h.y - 19 - 34;
   ctx.fillStyle = 'rgba(8,12,18,0.75)'; roundRect(ctx, bx - 1.5, by - 1.5, bw + 3, bh + 3, 4); ctx.fill();
   const frac = Math.max(0, h.hp / h.maxHp); ctx.fillStyle = isMe ? '#4fd6a0' : (isVasilek ? '#ff4d4d' : (isFialka ? '#c084fc' : '#ff5a5a'));
@@ -4352,53 +4712,71 @@ function drawLasers(){
       ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 4; ctx.stroke();
       ctx.restore();
     }
- // Две клешни Дмитрия (слева и справа)
+// Установка Дмитрия с одной клешней (обновление 0.6.5)
 if (h.type === 'Dmitry' && h.alive && !h.eliminated && h.claw) {
-  const t2 = performance.now() / 1000;
-  const c = h.claw;
-  const clawOffset = 70; // расстояние от героя
-  const clawPositions = [
-    { x: c.x - clawOffset, y: c.y },  // левая клешня
-    { x: c.x + clawOffset, y: c.y }   // правая клешня
-  ];
-  for (const cp of clawPositions) {
+    const t2 = performance.now() / 1000;
+    const c = h.claw;
     ctx.save();
-    // Основание
-    ctx.beginPath(); ctx.arc(cp.x, cp.y, c.r * 0.7, 0, TAU);
-    const gClaw = ctx.createRadialGradient(cp.x, cp.y, 5, cp.x, cp.y, c.r * 0.7);
-    gClaw.addColorStop(0, 'rgba(90, 106, 122, 0.6)');
-    gClaw.addColorStop(1, 'rgba(30, 41, 59, 0.3)');
-    ctx.fillStyle = gClaw; ctx.fill();
+    // Основание — платформа
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r * 0.85, 0, TAU);
+    const gBase = ctx.createRadialGradient(c.x, c.y, 5, c.x, c.y, c.r * 0.85);
+    gBase.addColorStop(0, 'rgba(90, 106, 122, 0.7)');
+    gBase.addColorStop(1, 'rgba(30, 41, 59, 0.4)');
+    ctx.fillStyle = gBase; ctx.fill();
     ctx.strokeStyle = '#5a6a7a'; ctx.lineWidth = 3; ctx.stroke();
-    // Клешня (одна, направленная вверх)
-    ctx.strokeStyle = '#a8b8c8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    const openAng = 0.4 + Math.sin(t2 * 3) * 0.15;
+    // Металлические детали
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(c.x - 15, c.y - 5, 30, 10);
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+    ctx.strokeRect(c.x - 15, c.y - 5, 30, 10);
+    // ОДНА клешня сверху (раскрывается/закрывается)
+    const openAng = 0.5 + Math.sin(t2 * 4) * 0.2;
+    ctx.strokeStyle = '#a8b8c8'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    // Левая часть клешни
     ctx.beginPath();
-    ctx.moveTo(cp.x, cp.y);
-    ctx.quadraticCurveTo(cp.x - 20, cp.y - 25, cp.x - 30, cp.y - 45);
+    ctx.moveTo(c.x, c.y - 10);
+    ctx.quadraticCurveTo(c.x - 25, c.y - 35, c.x - 35, c.y - 55);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(cp.x - 30, cp.y - 45);
-    ctx.lineTo(cp.x - 30 + 12 * Math.cos(openAng), cp.y - 45 - 12 * Math.sin(openAng));
+    ctx.moveTo(c.x - 35, c.y - 55);
+    ctx.lineTo(c.x - 35 + 14 * Math.cos(openAng), c.y - 55 - 14 * Math.sin(openAng));
+    ctx.stroke();
+    // Правая часть клешни
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y - 10);
+    ctx.quadraticCurveTo(c.x + 25, c.y - 35, c.x + 35, c.y - 55);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(cp.x, cp.y);
-    ctx.quadraticCurveTo(cp.x + 20, cp.y - 25, cp.x + 30, cp.y - 45);
+    ctx.moveTo(c.x + 35, c.y - 55);
+    ctx.lineTo(c.x + 35 - 14 * Math.cos(openAng), c.y - 55 - 14 * Math.sin(openAng));
     ctx.stroke();
+    // Индикатор-радар (мигающий)
+    const pulse = 0.5 + 0.5 * Math.sin(t2 * 6);
     ctx.beginPath();
-    ctx.moveTo(cp.x + 30, cp.y - 45);
-    ctx.lineTo(cp.x + 30 - 12 * Math.cos(openAng), cp.y - 45 - 12 * Math.sin(openAng));
-    ctx.stroke();
+    ctx.arc(c.x, c.y + 15, 5, 0, TAU);
+    ctx.fillStyle = `rgba(239, 68, 68, ${0.6 + pulse * 0.4})`;
+    ctx.fill();
     // HP-бар
-    const bw = 50, bh = 5;
-    ctx.fillStyle = 'rgba(0,0,0,0.7)'; roundRect(ctx, cp.x - bw/2 - 1, cp.y + c.r * 0.7 + 5 - 1, bw + 2, bh + 2, 2); ctx.fill();
-    ctx.fillStyle = '#4fd6a0'; roundRect(ctx, cp.x - bw/2, cp.y + c.r * 0.7 + 5, bw * (c.hp / c.maxHp), bh, 2); ctx.fill();
-    // Аура
-    const pulse = 0.5 + 0.5 * Math.sin(t2 * 4);
-    ctx.beginPath(); ctx.arc(cp.x, cp.y, c.r * 0.7 + 8 + pulse * 6, 0, TAU);
-    ctx.strokeStyle = `rgba(79, 214, 160, ${0.3 + pulse * 0.3})`; ctx.lineWidth = 2; ctx.stroke();
+    const bw = 60, bh = 6;
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    roundRect(ctx, c.x - bw/2 - 1, c.y + c.r * 0.85 + 8 - 1, bw + 2, bh + 2, 2); ctx.fill();
+    ctx.fillStyle = '#4fd6a0';
+    roundRect(ctx, c.x - bw/2, c.y + c.r * 0.85 + 8, bw * (c.hp / c.maxHp), bh, 2); ctx.fill();
+    // Таймер жизни
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(Math.ceil(c.lifetime) + 'с', c.x, c.y + c.r * 0.85 + 26);
+    // Радиус обнаружения (пульсирующий)
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 350, 0, TAU);
+    ctx.strokeStyle = `rgba(127, 240, 255, ${0.15 + pulse * 0.15})`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
-  }
 }
    // Вращение Лесоруба
 if (h.type === 'L4G250' && h.alive && !h.eliminated && h.ultActive) {
@@ -4416,6 +4794,27 @@ if (h.type === 'L4G250' && h.alive && !h.eliminated && h.ultActive) {
   ctx.beginPath(); ctx.arc(h.x, h.y, 90, 0, TAU);
   ctx.strokeStyle = `rgba(251, 191, 36, ${0.3 + 0.3*Math.sin(performance.now()/100)})`;
   ctx.lineWidth = 4; ctx.stroke();
+}
+   // Взмах бензопилы Лесоруба
+if (h.type === 'L4G250' && h.alive && !h.eliminated && (h.sawSwing || 0) > 0) {
+    const st = 1 - h.sawSwing / 0.55;
+    const baseA = h.aim - 1.3 + st * 2.6;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // Жёлтая дуга взмаха
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, 75, baseA - 1.1, baseA + 0.5);
+    ctx.strokeStyle = `rgba(251, 191, 36, ${0.85 * (1 - st)})`;
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    // Белый след
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, 75, baseA - 1.1, baseA + 0.5);
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.6 * (1 - st)})`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
 }
   }  // ← закрывает цикл for
 }    // ← закрывает функцию drawLasers
@@ -4553,7 +4952,7 @@ function drawVersionBadge(){
   roundRect(ctx, x, y, w, h, 8); ctx.fill(); ctx.strokeStyle = 'rgba(90,140,180,0.4)'; ctx.lineWidth = 1.5;
   roundRect(ctx, x, y, w, h, 8); ctx.stroke(); ctx.textAlign = 'left'; ctx.font = 'bold 10px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(140,180,215,0.9)'; ctx.fillText('ВЕРСИЯ', x + 10, y + 12);
-  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#7ff0ff'; ctx.fillText('PRE-ALPHA 0.6', x + 10, y + 24);
+  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#7ff0ff'; ctx.fillText('PRE-ALPHA 0.6.5', x + 10, y + 24);
 }
 
 function render() {
