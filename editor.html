@@ -161,6 +161,19 @@
       <div class="tool-btn" onclick="setTool('bus', this)"><span>🚌</span> Автобус</div>
       <div class="tool-btn" onclick="setTool('bus_wreck', this)"><span>🚌</span> Разбитый автобус</div>
       <div class="tool-btn" onclick="setTool('carrier', this)"><span>🚚</span> Перевозчик</div>
+     <div class="tool-btn" onclick="setTool('shelf', this)"><span>🗄️</span> Стеллаж</div>
+<div class="tool-btn" onclick="setTool('pallet', this)"><span>📦</span> Поддон</div>
+<div class="tool-btn" onclick="setTool('escalator', this)"><span>🛗</span> Эскалатор</div>
+<div class="tool-btn" onclick="setTool('shopcart', this)"><span>🛒</span> Магаз. тележка</div>
+<div class="tool-btn" onclick="setTool('lamppost', this)"><span>💡</span> Фонарный столб</div>
+<div class="tool-btn" onclick="setTool('sedan', this)"><span>🚗</span> Седан</div>
+<div class="tool-btn" onclick="setTool('hatchback', this)"><span>🚙</span> Хетчбек</div>
+<div class="tool-btn" onclick="setTool('suv', this)"><span>🚙</span> Внедорожник</div>
+<div class="tool-btn" onclick="setTool('pickup', this)"><span>🛻</span> Пикап</div>
+<div class="tool-btn" onclick="setTool('forklift', this)"><span>🚜</span> Погрузчик</div>
+<div class="tool-btn" onclick="setTool('rest_table', this)"><span>🍽️</span> Рестор. стол</div>
+<div class="tool-btn" onclick="setTool('rest_chair', this)"><span>🪑</span> Рестор. стул</div>
+<div class="tool-btn" onclick="setTool('minitruck', this)"><span>🚚</span> Грузовичёк</div>
     </div>
   </details>
 
@@ -177,6 +190,7 @@
       <div class="tool-btn" onclick="setTool('rock', this)"><span>🪨</span> Камень</div>
       <div class="tool-btn" onclick="setTool('holo', this)"><span>🔵</span> Голограмма</div>
       <div class="tool-btn" onclick="setTool('holohuman', this)"><span>🧍</span> Голо-человек</div>
+     <div class="tool-btn" onclick="setTool('barrel_side', this)"><span>🛢️</span> Бочка (сбоку)</div>
     </div>
   </details>
 
@@ -309,6 +323,45 @@ let selectedKind = null;     // 'furniture' | 'rock' | 'wall'
 
 let currentTool = 'desk';
 let currentFloor = 0;
+ // ====== ИСТОРИЯ ДЛЯ ОТМЕНЫ ======
+const HISTORY_MAX = 50;
+let historyStack = [];
+let historyIndex = -1;
+
+function saveHistory() {
+  // обрезаем "будущее" если мы в середине истории
+  historyStack = historyStack.slice(0, historyIndex + 1);
+  historyStack.push(JSON.stringify({
+    furniture: furniture,
+    rocks: rocks,
+    walls: walls
+  }));
+  if (historyStack.length > HISTORY_MAX) historyStack.shift();
+  historyIndex = historyStack.length - 1;
+}
+
+function undoHistory() {
+  if (historyIndex <= 0) {
+    // если истории нет — вернёмся к пустому состоянию
+    if (historyIndex === 0) {
+      historyIndex = -1;
+      furniture = []; rocks = []; walls = [];
+      selectedObj = null; selectedKind = null;
+      refreshCratePreview();
+    }
+    return;
+  }
+  historyIndex--;
+  const snap = JSON.parse(historyStack[historyIndex]);
+  furniture = snap.furniture;
+  rocks = snap.rocks;
+  walls = snap.walls;
+  selectedObj = null; selectedKind = null;
+  refreshCratePreview();
+}
+
+// сохраняем начальное пустое состояние
+saveHistory();
 
 // Стена: временная линия при протяжке
 let wallStart = null; // {x,y}
@@ -583,6 +636,7 @@ canvas.addEventListener('mousedown', (e) => {
       }
       if (selectedObj === hit.obj) { selectedObj = null; selectedKind = null; }
     }
+    saveHistory();
     refreshCratePreview();
     return;
   }
@@ -646,8 +700,11 @@ canvas.addEventListener('mousedown', (e) => {
     }
     furniture.push(newObj);
     const collidable = ['desk','cabinet','woodcab','locker','bus','bus_wreck','stairs','wooddoor','vitya',
-      'tehnikum','kpp','garage','parking','fence','fence_barb','barrier','carrier','steelshelf',
-      'woodcrate','barrel','compchair','extinguisher'];
+  'tehnikum','kpp','garage','parking','fence','fence_barb','barrier','carrier','steelshelf',
+  'woodcrate','barrel','barrel_side','compchair','extinguisher',
+  'shelf','pallet','escalator','shopcart','lamppost',
+  'sedan','hatchback','suv','pickup','forklift',
+  'rest_table','rest_chair','minitruck'];
     if (collidable.includes(currentTool)) {
       rocks.push({ x: mw.x, y: mw.y, r: size, type: currentTool, floorLevel: currentFloor });
     }
@@ -658,6 +715,7 @@ canvas.addEventListener('mousedown', (e) => {
     document.getElementById('crate-random').value = 'false';
     refreshCratePreview();
   }
+   saveHistory();
 });
 
 let dragState = null;
@@ -676,6 +734,7 @@ window.addEventListener('mouseup', (e) => {
       });
     }
     wallStart = null; wallPreview = null;
+       saveHistory();
   }
   isDragging = false;
   dragState = null;
@@ -756,9 +815,17 @@ canvas.addEventListener('wheel', (e) => {
 
 // Горячие клавиши
 window.addEventListener('keydown', (e) => {
-  if (!selectedObj) return;
   const tag = (e.target && e.target.tagName) || '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  // Ctrl+Z — отмена
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'я' || e.key === 'Z' || e.key === 'Я')) {
+    undoHistory();
+    e.preventDefault();
+    return;
+  }
+
+  if (!selectedObj) return;
 
   const step = e.shiftKey ? 10 : 2;
   if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
@@ -1772,23 +1839,57 @@ function drawFurniture(f) {
       break;
     }
     case 'glass_bottles': {
-      const rnd = seededRand(Math.floor(f.x*3 + f.y*11 + 5));
-      for (let i = 0; i < 5; i++) {
-        const bx = (rnd()-0.5)*22, by = (rnd()-0.5)*22;
-        const tilt = (rnd()-0.5)*1.2;
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.rotate(tilt);
-        // бутылка (вид сверху)
-        ctx.fillStyle = 'rgba(80,180,120,0.65)';
-        roundRect(ctx, -3, -12, 6, 24, 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 0.8; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        ctx.beginPath(); ctx.arc(0, -13, 3.2, 0, TAU); ctx.fill();
-        ctx.restore();
-      }
-      break;
+  const rnd = seededRand(Math.floor(f.x*3 + f.y*11 + 5));
+  const colors = ['rgba(60,140,60,0.85)', 'rgba(120,60,30,0.85)', 'rgba(40,80,120,0.85)', 'rgba(180,180,180,0.7)'];
+  for (let i = 0; i < 4; i++) {
+    const bx = (rnd()-0.5)*50, by = (rnd()-0.5)*30;
+    const tilt = (rnd()-0.5)*1.4; // наклон
+    const col = colors[Math.floor(rnd()*colors.length)];
+    const standing = rnd() > 0.3; // 70% стоят, 30% лежат
+    ctx.save();
+    ctx.translate(bx, by);
+    if (standing) {
+      // стоячая бутылка
+      ctx.rotate(tilt * 0.3);
+      // тень
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.beginPath(); ctx.ellipse(0, 18, 8, 3, 0, 0, TAU); ctx.fill();
+      // корпус
+      ctx.fillStyle = col;
+      roundRect(ctx, -7, -10, 14, 28, 3); ctx.fill();
+      // горлышко
+      ctx.fillRect(-3, -22, 6, 12);
+      // крышка
+      ctx.fillStyle = '#c0392b';
+      roundRect(ctx, -4, -25, 8, 4, 1); ctx.fill();
+      // этикетка
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(-6, -2, 12, 10);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fillRect(-5, 0, 10, 2);
+      ctx.fillRect(-5, 4, 10, 2);
+      // блик
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.fillRect(-5, -8, 2, 22);
+    } else {
+      // лежачая бутылка
+      ctx.rotate(Math.PI/2 + tilt * 0.3);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath(); ctx.ellipse(0, 10, 22, 3, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = col;
+      roundRect(ctx, -20, -6, 40, 12, 3); ctx.fill();
+      ctx.fillRect(18, -4, 8, 8);
+      ctx.fillStyle = '#c0392b';
+      roundRect(ctx, 24, -5, 4, 10, 1); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillRect(-10, -5, 18, 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(-18, -4, 2, 8);
     }
+    ctx.restore();
+  }
+  break;
+}
     case 'tehnikum': {
       // Техникум как постройка (вид сверху, большой корпус)
       ctx.fillStyle = S(baseColor, -25);
@@ -1864,48 +1965,55 @@ function drawFurniture(f) {
       ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
       break;
     }
-    case 'fence':
-    case 'fence_barb': {
-      const barbed = f.type === 'fence_barb';
-      ctx.strokeStyle = S(baseColor, -40);
-      ctx.lineWidth = 3;
-      // столбы
-      for (let x = -100; x <= 100; x += 50) {
-        ctx.fillStyle = S(baseColor, -45);
-        ctx.fillRect(x-3, -40, 6, 80);
-        ctx.strokeRect(x-3, -40, 6, 80);
+  case 'fence':
+case 'fence_barb': {
+  const barbed = f.type === 'fence_barb';
+  const fenceH = 80;
+  // столбы
+  ctx.fillStyle = S(baseColor, -45);
+  for (let x = -100; x <= 100; x += 50) {
+    ctx.fillRect(x-3, -fenceH/2, 6, fenceH);
+    ctx.strokeStyle = S(baseColor, -70);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x-3, -fenceH/2, 6, fenceH);
+  }
+  // сетка (только нижняя часть)
+  ctx.strokeStyle = S(baseColor, 10);
+  ctx.lineWidth = 1;
+  for (let x = -100; x <= 100; x += 10) {
+    ctx.beginPath(); ctx.moveTo(x, -fenceH/2 + 20); ctx.lineTo(x, fenceH/2); ctx.stroke();
+  }
+  for (let y = -fenceH/2 + 20; y <= fenceH/2; y += 10) {
+    ctx.beginPath(); ctx.moveTo(-100, y); ctx.lineTo(100, y); ctx.stroke();
+  }
+  // верхняя перекладина
+  ctx.strokeStyle = S(baseColor, -30);
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-100, -fenceH/2); ctx.lineTo(100, -fenceH/2); ctx.stroke();
+  // колючая проволока ТОЛЬКО СВЕРХУ
+  if (barbed) {
+    ctx.strokeStyle = '#d0d0d0';
+    ctx.lineWidth = 1.5;
+    // 3 ряда проволоки над забором
+    for (let k = 0; k < 3; k++) {
+      const yy = -fenceH/2 - 6 - k * 6;
+      ctx.beginPath();
+      for (let x = -100; x <= 100; x += 8) {
+        const yy2 = yy + Math.sin(x * 0.5 + k) * 2;
+        if (x === -100) ctx.moveTo(x, yy2); else ctx.lineTo(x, yy2);
       }
-      // сетка
-      ctx.strokeStyle = S(baseColor, 10);
-      ctx.lineWidth = 1;
-      for (let x = -100; x <= 100; x += 10) {
-        ctx.beginPath(); ctx.moveTo(x, -38); ctx.lineTo(x, 38); ctx.stroke();
+      ctx.stroke();
+      // колючки
+      for (let x = -95; x <= 95; x += 15) {
+        ctx.beginPath();
+        ctx.moveTo(x-3, yy-3); ctx.lineTo(x+3, yy+3);
+        ctx.moveTo(x+3, yy-3); ctx.lineTo(x-3, yy+3);
+        ctx.stroke();
       }
-      for (let y = -38; y <= 38; y += 10) {
-        ctx.beginPath(); ctx.moveTo(-100, y); ctx.lineTo(100, y); ctx.stroke();
-      }
-      // колючая проволока
-      if (barbed) {
-        ctx.strokeStyle = 'rgba(220,220,220,0.9)';
-        ctx.lineWidth = 1.2;
-        for (let k = 0; k < 3; k++) {
-          const yy = -30 + k*30;
-          ctx.beginPath();
-          for (let x = -100; x <= 100; x += 10) {
-            const yy2 = yy + Math.sin(x*0.4)*3;
-            if (x === -100) ctx.moveTo(x, yy2); else ctx.lineTo(x, yy2);
-          }
-          ctx.stroke();
-          for (let x = -95; x <= 95; x += 20) {
-            ctx.beginPath();
-            ctx.moveTo(x-3, yy-3); ctx.lineTo(x+3, yy+3);
-            ctx.moveTo(x+3, yy-3); ctx.lineTo(x-3, yy+3);
-            ctx.stroke();
-          }
-        }
-      }
-      break;
     }
+  }
+  break;
+}
     case 'barrier': {
       // шлагбаум
       ctx.fillStyle = '#444';
@@ -1928,33 +2036,55 @@ function drawFurniture(f) {
       break;
     }
     case 'carrier': {
-      // Перевозчик (грузовик-платформа)
-      ctx.fillStyle = S(baseColor, -20);
-      roundRect(ctx, -90, -45, 180, 90, 6); ctx.fill();
-      ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 3; ctx.stroke();
-      // кабина
-      ctx.fillStyle = S(baseColor, -40);
-      roundRect(ctx, 40, -45, 50, 90, 6); ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(127,240,255,0.35)';
-      roundRect(ctx, 48, -35, 34, 20, 3); ctx.fill();
-      // платформа
-      ctx.fillStyle = S(baseColor, -10);
-      roundRect(ctx, -80, -30, 110, 60, 4); ctx.fill();
-      ctx.strokeStyle = S(baseColor, -50); ctx.lineWidth = 2; ctx.stroke();
-      // колёса
-      ctx.fillStyle = '#151515';
-      for (const wx of [-60, 20, 65]) {
-        for (const wy of [-50, 50]) {
-          ctx.beginPath(); ctx.arc(wx, wy, 12, 0, TAU); ctx.fill();
-          ctx.strokeStyle = '#000'; ctx.stroke();
-          ctx.fillStyle = '#666';
-          ctx.beginPath(); ctx.arc(wx, wy, 5, 0, TAU); ctx.fill();
-          ctx.fillStyle = '#151515';
-        }
-      }
-      break;
-    }
+  // Магазинная тележка-перевозчик (платформа с коробками)
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, 50, 90, 10, 0, 0, TAU); ctx.fill();
+  // платформа
+  ctx.fillStyle = '#5a5a5a';
+  roundRect(ctx, -90, 30, 180, 14, 3); ctx.fill();
+  ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 2; ctx.stroke();
+  // колёса (4 штуки)
+  ctx.fillStyle = '#1a1a1a';
+  [[-70,44],[70,44],[-70,20],[70,20]].forEach(([wx,wy]) => {
+    ctx.beginPath(); ctx.arc(wx, wy, 8, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#555';
+    ctx.beginPath(); ctx.arc(wx, wy, 3, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1a1a1a';
+  });
+  // коробки на платформе
+  const boxColors = ['#b08a5a', '#8b6d4a', '#a07840'];
+  for (let i = 0; i < 3; i++) {
+    const bx = -60 + i * 45;
+    const by = -10 + (i % 2) * 10;
+    const bh = 30 + (i % 2) * 10;
+    ctx.fillStyle = boxColors[i];
+    roundRect(ctx, bx, by - bh, 38, bh, 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // скотч
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fillRect(bx + 16, by - bh, 6, bh);
+    // надпись
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.font = 'bold 7px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('BOX', bx + 19, by - bh/2);
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+  }
+  // ручка тележки
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-90, 30);
+  ctx.lineTo(-110, 10);
+  ctx.lineTo(-110, -10);
+  ctx.stroke();
+  // резиновая рукоятка
+  ctx.fillStyle = '#c0392b';
+  roundRect(ctx, -115, -14, 10, 8, 2); ctx.fill();
+  break;
+}
     case 'cardboard': {
       ctx.fillStyle = S(baseColor, -20);
       roundRect(ctx, -25, -20, 50, 40, 4); ctx.fill();
@@ -1970,43 +2100,92 @@ function drawFurniture(f) {
       ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
       break;
     }
-    case 'woodcrate': {
-      ctx.fillStyle = S(baseColor, -25);
-      roundRect(ctx, -25, -25, 50, 50, 3); ctx.fill();
-      ctx.strokeStyle = S(baseColor, -55); ctx.lineWidth = 3; ctx.stroke();
-      // доски
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = S(baseColor, -40);
-      ctx.beginPath(); ctx.moveTo(-25, -8); ctx.lineTo(25, -8); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-25, 8); ctx.lineTo(25, 8); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-8, -25); ctx.lineTo(-8, 25); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(8, -25); ctx.lineTo(8, 25); ctx.stroke();
-      // случайный лут — значок
-      if (f.randomLoot) {
-        ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 14px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('?', 0, 0);
-        ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
-      }
-      break;
-    }
-    case 'barrel': {
-      const g = ctx.createRadialGradient(-8, -8, 4, 0, 0, 24);
-      g.addColorStop(0, S(baseColor, 20));
-      g.addColorStop(1, S(baseColor, -40));
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, 22, 0, TAU); ctx.fill();
-      ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 3; ctx.stroke();
-      // обручи
-      ctx.strokeStyle = S(baseColor, -30); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 15, 0, TAU); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, 8, 0, TAU); ctx.stroke();
-      // блик
-      ctx.fillStyle = 'rgba(255,255,255,0.25)';
-      ctx.beginPath(); ctx.ellipse(-7, -7, 6, 10, -0.6, 0, TAU); ctx.fill();
-      break;
-    }
+   case 'woodcrate': {
+  // Вид сбоку — деревянный ящик
+  const bw = 46, bh = 42;
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, bh/2 + 4, bw/2 + 3, 5, 0, 0, TAU); ctx.fill();
+  // корпус
+  const g = ctx.createLinearGradient(0, -bh/2, 0, bh/2);
+  g.addColorStop(0, S(baseColor, 10));
+  g.addColorStop(1, S(baseColor, -40));
+  ctx.fillStyle = g;
+  roundRect(ctx, -bw/2, -bh/2, bw, bh, 3); ctx.fill();
+  // горизонтальные доски
+  ctx.strokeStyle = S(baseColor, -55);
+  ctx.lineWidth = 1.5;
+  for (let yy = -bh/2 + 10; yy < bh/2; yy += 10) {
+    ctx.beginPath(); ctx.moveTo(-bw/2 + 2, yy); ctx.lineTo(bw/2 - 2, yy); ctx.stroke();
+  }
+  // вертикальные доски
+  for (let xx = -bw/2 + 12; xx < bw/2; xx += 12) {
+    ctx.beginPath(); ctx.moveTo(xx, -bh/2 + 2); ctx.lineTo(xx, bh/2 - 2); ctx.stroke();
+  }
+  // металлические уголки
+  ctx.fillStyle = '#4a4a4a';
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy]) => {
+    ctx.fillRect(sx*(bw/2 - 7), sy*(bh/2 - 7), 6, 6);
+  });
+  // гвозди
+  ctx.fillStyle = '#2a2a2a';
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy]) => {
+    ctx.beginPath(); ctx.arc(sx*(bw/2 - 4), sy*(bh/2 - 4), 1.5, 0, TAU); ctx.fill();
+  });
+  // обводка
+  ctx.strokeStyle = S(baseColor, -70);
+  ctx.lineWidth = 2;
+  roundRect(ctx, -bw/2, -bh/2, bw, bh, 3); ctx.stroke();
+  // маркер случайного лута
+  if (f.randomLoot) {
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', 0, 0);
+    ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+  }
+  break;
+}
+   case 'barrel': {
+  // Вид сбоку — вертикальная бочка
+  const bw = 36, bh = 50;
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, bh/2 + 4, bw/2 + 4, 6, 0, 0, TAU); ctx.fill();
+  // корпус — градиент
+  const g = ctx.createLinearGradient(-bw/2, 0, bw/2, 0);
+  g.addColorStop(0, S(baseColor, -50));
+  g.addColorStop(0.3, S(baseColor, 10));
+  g.addColorStop(0.5, S(baseColor, 30));
+  g.addColorStop(0.7, S(baseColor, 10));
+  g.addColorStop(1, S(baseColor, -50));
+  ctx.fillStyle = g;
+  roundRect(ctx, -bw/2, -bh/2, bw, bh, 4); ctx.fill();
+  // обручи (3 штуки)
+  ctx.strokeStyle = S(baseColor, -60);
+  ctx.lineWidth = 3;
+  [-15, 0, 15].forEach(yy => {
+    ctx.beginPath();
+    ctx.moveTo(-bw/2, yy);
+    ctx.lineTo(bw/2, yy);
+    ctx.stroke();
+  });
+  // верхняя крышка (овал)
+  ctx.fillStyle = S(baseColor, -20);
+  ctx.beginPath(); ctx.ellipse(0, -bh/2, bw/2, 6, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 2; ctx.stroke();
+  // отверстие сверху
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.ellipse(0, -bh/2, 6, 2, 0, 0, TAU); ctx.fill();
+  // блик
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(-bw/2 + 4, -bh/2 + 8, 4, bh - 16);
+  // обводка
+  ctx.strokeStyle = S(baseColor, -70);
+  ctx.lineWidth = 2;
+  roundRect(ctx, -bw/2, -bh/2, bw, bh, 4); ctx.stroke();
+  break;
+}
     case 'extinguisher': {
       ctx.fillStyle = '#d32f2f';
       roundRect(ctx, -10, -20, 20, 40, 5); ctx.fill();
@@ -2037,6 +2216,594 @@ function drawFurniture(f) {
       }
       break;
     }
+    case 'barrel_side': {
+  // тот же barrel но с другим именем для явной отрисовки сбоку
+  const bw = 36, bh = 50;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0, bh/2 + 4, bw/2 + 4, 6, 0, 0, TAU); ctx.fill();
+  const g = ctx.createLinearGradient(-bw/2, 0, bw/2, 0);
+  g.addColorStop(0, S(baseColor, -50)); g.addColorStop(0.5, S(baseColor, 30)); g.addColorStop(1, S(baseColor, -50));
+  ctx.fillStyle = g;
+  roundRect(ctx, -bw/2, -bh/2, bw, bh, 4); ctx.fill();
+  ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 3;
+  [-15, 0, 15].forEach(yy => { ctx.beginPath(); ctx.moveTo(-bw/2, yy); ctx.lineTo(bw/2, yy); ctx.stroke(); });
+  ctx.fillStyle = S(baseColor, -20);
+  ctx.beginPath(); ctx.ellipse(0, -bh/2, bw/2, 6, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.ellipse(0, -bh/2, 6, 2, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(-bw/2 + 4, -bh/2 + 8, 4, bh - 16);
+  break;
+}
+case 'shelf': {
+  // Металлический стеллаж (вид сбоку)
+  const sw = 80, sh = 110;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, sh/2 + 3, sw/2 + 5, 6, 0, 0, TAU); ctx.fill();
+  // стойки
+  ctx.fillStyle = S(baseColor, -40);
+  ctx.fillRect(-sw/2, -sh/2, 6, sh);
+  ctx.fillRect(sw/2 - 6, -sh/2, 6, sh);
+  ctx.strokeStyle = S(baseColor, -70); ctx.lineWidth = 2;
+  ctx.strokeRect(-sw/2, -sh/2, 6, sh);
+  ctx.strokeRect(sw/2 - 6, -sh/2, 6, sh);
+  // полки (4 штуки)
+  for (let i = 0; i < 4; i++) {
+    const yy = -sh/2 + 10 + i * 25;
+    ctx.fillStyle = S(baseColor, -20);
+    ctx.fillRect(-sw/2, yy, sw, 6);
+    ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 1.5;
+    ctx.strokeRect(-sw/2, yy, sw, 6);
+    // товары на полке
+    const rnd = seededRand(Math.floor(f.x*17 + f.y*13 + i));
+    for (let k = 0; k < 3; k++) {
+      const bx = -sw/2 + 10 + k * 22 + rnd() * 5;
+      const bh2 = 12 + rnd() * 8;
+      const cols = ['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6'];
+      ctx.fillStyle = cols[Math.floor(rnd() * cols.length)];
+      roundRect(ctx, bx, yy - bh2, 16, bh2, 2); ctx.fill();
+    }
+  }
+  break;
+}
+case 'pallet': {
+  // Деревянный поддон (вид сбоку-сверху)
+  const pw = 70, ph = 14;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, ph/2 + 3, pw/2 + 3, 4, 0, 0, TAU); ctx.fill();
+  // верхняя доска
+  ctx.fillStyle = S(baseColor, -10);
+  roundRect(ctx, -pw/2, -ph/2, pw, ph, 2); ctx.fill();
+  ctx.strokeStyle = S(baseColor, -50); ctx.lineWidth = 2; ctx.stroke();
+  // доски сверху (3 штуки)
+  ctx.fillStyle = S(baseColor, -25);
+  for (let i = 0; i < 3; i++) {
+    ctx.fillRect(-pw/2 + 4, -ph/2 + 2 + i * 4, pw - 8, 2);
+  }
+  // ножки
+  ctx.fillStyle = S(baseColor, -40);
+  [[-1,-1],[0,-1],[1,-1],[-1,1],[0,1],[1,1]].forEach(([sx,sy]) => {
+    ctx.fillRect(sx * 25 - 3, ph/2, 6, 8);
+  });
+  // нижняя доска
+  ctx.fillStyle = S(baseColor, -30);
+  roundRect(ctx, -pw/2 + 5, ph/2 + 6, pw - 10, 4, 1); ctx.fill();
+  break;
+}
+case 'escalator': {
+  // Эскалатор (вид сбоку)
+  const ew = 200, eh = 120;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, eh/2 + 3, ew/2, 6, 0, 0, TAU); ctx.fill();
+  // корпус (наклонная платформа)
+  ctx.save();
+  ctx.rotate(-0.35); // наклон
+  const g = ctx.createLinearGradient(0, -20, 0, 20);
+  g.addColorStop(0, S(baseColor, 10));
+  g.addColorStop(1, S(baseColor, -30));
+  ctx.fillStyle = g;
+  roundRect(ctx, -ew/2, -20, ew, 40, 4); ctx.fill();
+  ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 2; ctx.stroke();
+  // ступеньки
+  ctx.fillStyle = S(baseColor, -40);
+  for (let i = 0; i < 12; i++) {
+    const sx = -ew/2 + 10 + i * 16;
+    ctx.fillRect(sx, -20, 12, 4);
+  }
+  // поручни
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-ew/2, -28); ctx.lineTo(ew/2, -28); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-ew/2, 28); ctx.lineTo(ew/2, 28); ctx.stroke();
+  // стойки поручней
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    const sx = -ew/2 + 20 + i * 35;
+    ctx.beginPath(); ctx.moveTo(sx, -28); ctx.lineTo(sx, -20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx, 28); ctx.lineTo(sx, 20); ctx.stroke();
+  }
+  ctx.restore();
+  // стрелка направления
+  ctx.fillStyle = 'rgba(127,240,255,0.8)';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('▲', 0, -eh/2 - 10);
+  ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+  break;
+}
+case 'shopcart': {
+  // Магазинная тележка (вид сбоку)
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, 35, 55, 6, 0, 0, TAU); ctx.fill();
+  // корзина (сетка)
+  ctx.strokeStyle = S(baseColor, -30);
+  ctx.lineWidth = 2;
+  ctx.fillStyle = 'rgba(200,200,200,0.15)';
+  roundRect(ctx, -45, -20, 90, 45, 3); ctx.fill(); ctx.stroke();
+  // сетка
+  ctx.lineWidth = 1;
+  for (let x = -40; x <= 40; x += 8) {
+    ctx.beginPath(); ctx.moveTo(x, -18); ctx.lineTo(x, 23); ctx.stroke();
+  }
+  for (let y = -15; y <= 20; y += 8) {
+    ctx.beginPath(); ctx.moveTo(-43, y); ctx.lineTo(43, y); ctx.stroke();
+  }
+  // ручка
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-45, -10); ctx.lineTo(-60, -25); ctx.stroke();
+  ctx.fillStyle = '#222';
+  roundRect(ctx, -65, -28, 10, 6, 2); ctx.fill();
+  // колёса
+  ctx.fillStyle = '#1a1a1a';
+  [[-35,30],[35,30],[-35,10],[35,10]].forEach(([wx,wy]) => {
+    ctx.beginPath(); ctx.arc(wx, wy, 6, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#555';
+    ctx.beginPath(); ctx.arc(wx, wy, 2.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1a1a1a';
+  });
+  break;
+}
+case 'lamppost': {
+  // Фонарный столб (вид сбоку)
+  const ph = 140;
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, ph/2 + 3, 25, 5, 0, 0, TAU); ctx.fill();
+  // основание
+  ctx.fillStyle = S(baseColor, -40);
+  roundRect(ctx, -15, ph/2 - 15, 30, 15, 2); ctx.fill();
+  ctx.strokeStyle = S(baseColor, -70); ctx.lineWidth = 2; ctx.stroke();
+  // столб
+  ctx.fillStyle = S(baseColor, -20);
+  ctx.fillRect(-4, -ph/2 + 20, 8, ph - 30);
+  ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 1.5;
+  ctx.strokeRect(-4, -ph/2 + 20, 8, ph - 30);
+  // кронштейн
+  ctx.strokeStyle = S(baseColor, -30);
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, -ph/2 + 25); ctx.quadraticCurveTo(25, -ph/2 + 15, 35, -ph/2 + 25); ctx.stroke();
+  // фонарь
+  ctx.fillStyle = '#2a2a2a';
+  roundRect(ctx, 25, -ph/2 + 18, 20, 14, 3); ctx.fill();
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.stroke();
+  // свет
+  const glow = ctx.createRadialGradient(35, -ph/2 + 25, 2, 35, -ph/2 + 25, 30);
+  glow.addColorStop(0, 'rgba(255,240,180,0.9)');
+  glow.addColorStop(0.5, 'rgba(255,220,120,0.4)');
+  glow.addColorStop(1, 'rgba(255,220,120,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(35, -ph/2 + 25, 30, 0, TAU); ctx.fill();
+  // лампочка
+  ctx.fillStyle = '#fff5c0';
+  ctx.beginPath(); ctx.arc(35, -ph/2 + 25, 4, 0, TAU); ctx.fill();
+  break;
+}
+case 'sedan': {
+  // Седан типа Ford Crown Victoria (вид сбоку)
+  const carColor = baseColor !== '#ffffff' ? baseColor : '#2c3e50';
+  const darkMetal = '#111';
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(0, 30, 110, 8, 0, 0, TAU); ctx.fill();
+  // корпус
+  ctx.fillStyle = carColor;
+  ctx.beginPath();
+  ctx.moveTo(-100, 10);
+  ctx.lineTo(-100, -5);
+  ctx.quadraticCurveTo(-95, -25, -70, -30);
+  ctx.lineTo(-30, -30);
+  ctx.quadraticCurveTo(-15, -55, 10, -55);
+  ctx.lineTo(50, -55);
+  ctx.quadraticCurveTo(75, -55, 85, -30);
+  ctx.lineTo(100, -25);
+  ctx.quadraticCurveTo(110, -20, 110, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3; ctx.stroke();
+  // окна
+  ctx.fillStyle = 'rgba(100,150,200,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(-28, -30);
+  ctx.quadraticCurveTo(-15, -52, 10, -52);
+  ctx.lineTo(48, -52);
+  ctx.quadraticCurveTo(70, -52, 80, -30);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 2; ctx.stroke();
+  // стойка между окнами
+  ctx.strokeStyle = carColor; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(10, -52); ctx.lineTo(8, -30); ctx.stroke();
+  // фары
+  ctx.fillStyle = '#fff5c0';
+  ctx.shadowBlur = 8; ctx.shadowColor = '#fff5c0';
+  ctx.beginPath(); ctx.ellipse(108, -10, 4, 6, 0, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  // задние фонари
+  ctx.fillStyle = '#c0392b';
+  ctx.beginPath(); ctx.ellipse(-98, -10, 3, 6, 0, 0, TAU); ctx.fill();
+  // бамперы
+  ctx.fillStyle = '#444';
+  roundRect(ctx, -105, 5, 10, 10, 2); ctx.fill();
+  roundRect(ctx, 95, 5, 10, 10, 2); ctx.fill();
+  // колёса
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.arc(-60, 25, 16, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(70, 25, 16, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.stroke();
+  // диски
+  ctx.fillStyle = '#7f8c8d';
+  ctx.beginPath(); ctx.arc(-60, 25, 7, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(70, 25, 7, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#2c3e50';
+  ctx.beginPath(); ctx.arc(-60, 25, 3, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(70, 25, 3, 0, TAU); ctx.fill();
+  // арки колёс
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(-60, 25, 20, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(70, 25, 20, Math.PI, 0); ctx.stroke();
+  // дверные ручки
+  ctx.fillStyle = S(carColor, 30);
+  ctx.fillRect(-20, -10, 8, 3);
+  ctx.fillRect(25, -10, 8, 3);
+  // молдинг
+  ctx.strokeStyle = S(carColor, 20); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-95, 0); ctx.lineTo(105, 0); ctx.stroke();
+  break;
+}
+case 'hatchback': {
+  // Хетчбек типа Hyundai Solaris (вид сбоку)
+  const carColor = baseColor !== '#ffffff' ? baseColor : '#3498db';
+  const darkMetal = '#111';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(0, 25, 95, 7, 0, 0, TAU); ctx.fill();
+  // корпус — более округлый
+  ctx.fillStyle = carColor;
+  ctx.beginPath();
+  ctx.moveTo(-85, 5);
+  ctx.lineTo(-85, -10);
+  ctx.quadraticCurveTo(-80, -30, -55, -35);
+  ctx.lineTo(-25, -35);
+  ctx.quadraticCurveTo(-10, -60, 15, -60);
+  ctx.lineTo(45, -60);
+  ctx.quadraticCurveTo(70, -60, 75, -35);
+  ctx.lineTo(85, -25);
+  ctx.quadraticCurveTo(92, -15, 92, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3; ctx.stroke();
+  // окна (большое заднее стекло — отличительная черта хетчбека)
+  ctx.fillStyle = 'rgba(100,150,200,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(-23, -35);
+  ctx.quadraticCurveTo(-10, -57, 15, -57);
+  ctx.lineTo(43, -57);
+  ctx.quadraticCurveTo(65, -57, 70, -35);
+  ctx.lineTo(75, -25);
+  ctx.lineTo(-20, -25);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = carColor; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(15, -57); ctx.lineTo(12, -25); ctx.stroke();
+  // фары — более современные
+  ctx.fillStyle = '#fff5c0';
+  ctx.shadowBlur = 8; ctx.shadowColor = '#fff5c0';
+  ctx.beginPath();
+  ctx.moveTo(88, -18); ctx.lineTo(92, -15); ctx.lineTo(92, -8); ctx.lineTo(88, -10);
+  ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#c0392b';
+  ctx.beginPath();
+  ctx.moveTo(-85, -18); ctx.lineTo(-89, -15); ctx.lineTo(-89, -8); ctx.lineTo(-85, -10);
+  ctx.closePath(); ctx.fill();
+  // колёса
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.arc(-50, 20, 14, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(55, 20, 14, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#95a5a6';
+  ctx.beginPath(); ctx.arc(-50, 20, 6, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(55, 20, 6, 0, TAU); ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(-50, 20, 18, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(55, 20, 18, Math.PI, 0); ctx.stroke();
+  // дверные ручки
+  ctx.fillStyle = S(carColor, 30);
+  ctx.fillRect(-15, -12, 7, 2);
+  ctx.fillRect(20, -12, 7, 2);
+  break;
+}
+case 'suv': {
+  // Внедорожник (большой, высокий)
+  const carColor = baseColor !== '#ffffff' ? baseColor : '#27ae60';
+  const darkMetal = '#111';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(0, 35, 115, 10, 0, 0, TAU); ctx.fill();
+  // корпус — высокий
+  ctx.fillStyle = carColor;
+  ctx.beginPath();
+  ctx.moveTo(-105, 15);
+  ctx.lineTo(-105, -10);
+  ctx.quadraticCurveTo(-100, -35, -75, -40);
+  ctx.lineTo(-40, -40);
+  ctx.quadraticCurveTo(-30, -75, 0, -75);
+  ctx.lineTo(40, -75);
+  ctx.quadraticCurveTo(70, -75, 80, -40);
+  ctx.lineTo(100, -35);
+  ctx.quadraticCurveTo(110, -30, 110, 15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3; ctx.stroke();
+  // окна (высокие)
+  ctx.fillStyle = 'rgba(100,150,200,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(-38, -40);
+  ctx.quadraticCurveTo(-30, -72, 0, -72);
+  ctx.lineTo(38, -72);
+  ctx.quadraticCurveTo(65, -72, 75, -40);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = carColor; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, -72); ctx.lineTo(-2, -40); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(38, -72); ctx.lineTo(36, -40); ctx.stroke();
+  // рейлинги на крыше
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-60, -78); ctx.lineTo(60, -78); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-60, -75); ctx.lineTo(60, -75); ctx.stroke();
+  // фары
+  ctx.fillStyle = '#fff5c0';
+  ctx.shadowBlur = 10; ctx.shadowColor = '#fff5c0';
+  ctx.beginPath(); ctx.ellipse(108, -15, 5, 8, 0, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#c0392b';
+  ctx.beginPath(); ctx.ellipse(-103, -15, 4, 8, 0, 0, TAU); ctx.fill();
+  // большие колёса
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.arc(-65, 28, 20, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(70, 28, 20, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#7f8c8d';
+  ctx.beginPath(); ctx.arc(-65, 28, 9, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(70, 28, 9, 0, TAU); ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(-65, 28, 24, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(70, 28, 24, Math.PI, 0); ctx.stroke();
+  // пороги
+  ctx.fillStyle = '#333';
+  roundRect(ctx, -80, 15, 160, 6, 2); ctx.fill();
+  break;
+}
+case 'pickup': {
+  // Пикап (с открытым кузовом)
+  const carColor = baseColor !== '#ffffff' ? baseColor : '#8b4513';
+  const darkMetal = '#111';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(0, 30, 115, 9, 0, 0, TAU); ctx.fill();
+  // кабина
+  ctx.fillStyle = carColor;
+  ctx.beginPath();
+  ctx.moveTo(-105, 10);
+  ctx.lineTo(-105, -10);
+  ctx.quadraticCurveTo(-100, -35, -75, -40);
+  ctx.lineTo(-40, -40);
+  ctx.quadraticCurveTo(-25, -70, 0, -70);
+  ctx.lineTo(30, -70);
+  ctx.quadraticCurveTo(45, -70, 50, -40);
+  ctx.lineTo(50, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3; ctx.stroke();
+  // кузов (открытый, сзади)
+  ctx.fillStyle = S(carColor, -20);
+  roundRect(ctx, 50, -20, 60, 30, 3); ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 2; ctx.stroke();
+  // борта кузова
+  ctx.fillStyle = S(carColor, -10);
+  ctx.fillRect(50, -25, 60, 5);
+  ctx.fillRect(50, 10, 60, 5);
+  ctx.fillRect(108, -25, 5, 35);
+  // окна кабины
+  ctx.fillStyle = 'rgba(100,150,200,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(-38, -40);
+  ctx.quadraticCurveTo(-25, -67, 0, -67);
+  ctx.lineTo(28, -67);
+  ctx.quadraticCurveTo(42, -67, 46, -40);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 2; ctx.stroke();
+  // фары
+  ctx.fillStyle = '#fff5c0';
+  ctx.shadowBlur = 8; ctx.shadowColor = '#fff5c0';
+  ctx.beginPath(); ctx.ellipse(-103, -15, 4, 7, 0, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  // колёса
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.arc(-65, 25, 18, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(75, 25, 18, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#7f8c8d';
+  ctx.beginPath(); ctx.arc(-65, 25, 8, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(75, 25, 8, 0, TAU); ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(-65, 25, 22, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(75, 25, 22, Math.PI, 0); ctx.stroke();
+  break;
+}
+case 'forklift': {
+  // Вилочный погрузчик
+  const bodyColor = baseColor !== '#ffffff' ? baseColor : '#f39c12';
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(0, 35, 80, 8, 0, 0, TAU); ctx.fill();
+  // корпус
+  ctx.fillStyle = bodyColor;
+  roundRect(ctx, -40, -30, 70, 60, 5); ctx.fill();
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.stroke();
+  // кабина (защитная рама)
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 4;
+  ctx.strokeRect(-35, -55, 50, 30);
+  ctx.fillStyle = 'rgba(100,150,200,0.4)';
+  ctx.fillRect(-30, -50, 40, 20);
+  // мачта (вертикальная стойка спереди)
+  ctx.fillStyle = '#444';
+  ctx.fillRect(35, -70, 8, 100);
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.strokeRect(35, -70, 8, 100);
+  // вилы
+  ctx.fillStyle = '#555';
+  ctx.fillRect(43, 10, 50, 6);
+  ctx.fillRect(43, 22, 50, 6);
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(43, 10, 50, 6);
+  ctx.strokeRect(43, 22, 50, 6);
+  // колёса (задние маленькие, передние большие)
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.arc(-25, 28, 14, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(20, 28, 18, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#7f8c8d';
+  ctx.beginPath(); ctx.arc(-25, 28, 6, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(20, 28, 8, 0, TAU); ctx.fill();
+  // сиденье
+  ctx.fillStyle = '#222';
+  roundRect(ctx, -25, -15, 18, 12, 3); ctx.fill();
+  // руль
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(-15, -10, 6, 0, TAU); ctx.stroke();
+  break;
+}
+case 'rest_table': {
+  // Ресторанный столик (круглый, вид сбоку-сверху)
+  const tw = 70, th = 10;
+  // ножка (центральная)
+  ctx.fillStyle = S(baseColor, -40);
+  ctx.fillRect(-4, 0, 8, 35);
+  // основание ножки
+  ctx.fillStyle = S(baseColor, -50);
+  ctx.beginPath();
+  ctx.moveTo(-25, 35); ctx.lineTo(25, 35); ctx.lineTo(20, 40); ctx.lineTo(-20, 40);
+  ctx.closePath(); ctx.fill();
+  // столешница (овал — перспектива)
+  ctx.fillStyle = S(baseColor, -10);
+  ctx.beginPath(); ctx.ellipse(0, 0, tw/2, th, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = S(baseColor, -60); ctx.lineWidth = 2; ctx.stroke();
+  // верхняя поверхность
+  ctx.fillStyle = S(baseColor, 10);
+  ctx.beginPath(); ctx.ellipse(0, -2, tw/2 - 2, th - 2, 0, 0, TAU); ctx.fill();
+  // скатерть (опционально)
+  if (baseColor !== '#ffffff') {
+    ctx.fillStyle = baseColor;
+    ctx.globalAlpha = 0.3;
+    ctx.beginPath(); ctx.ellipse(0, 0, tw/2 + 3, th + 3, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  break;
+}
+case 'rest_chair': {
+  // Ресторанный стул со спинкой (вид сбоку)
+  const chairColor = baseColor !== '#ffffff' ? baseColor : '#8b4513';
+  // тень
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, 28, 18, 4, 0, 0, TAU); ctx.fill();
+  // ножки
+  ctx.strokeStyle = S(chairColor, -40);
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  [[-12,0],[-12,25],[12,0],[12,25]].forEach(([x1,y1],[x2,y2]) => {});
+  ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-14, 25); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(14, 25); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-6, 25); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(6, 25); ctx.stroke();
+  // сиденье
+  ctx.fillStyle = chairColor;
+  roundRect(ctx, -16, -5, 32, 8, 3); ctx.fill();
+  ctx.strokeStyle = S(chairColor, -50); ctx.lineWidth = 2; ctx.stroke();
+  // спинка
+  ctx.fillStyle = chairColor;
+  roundRect(ctx, -14, -35, 28, 30, 4); ctx.fill();
+  ctx.strokeStyle = S(chairColor, -50); ctx.lineWidth = 2; ctx.stroke();
+  // перекладины спинки
+  ctx.strokeStyle = S(chairColor, -30); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-12, -25); ctx.lineTo(12, -25); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-12, -15); ctx.lineTo(12, -15); ctx.stroke();
+  break;
+}
+case 'minitruck': {
+  // Маленький грузовичёк (типа ГАЗель/каблук)
+  const truckColor = baseColor !== '#ffffff' ? baseColor : '#ecf0f1';
+  const darkMetal = '#111';
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.beginPath(); ctx.ellipse(0, 30, 110, 8, 0, 0, TAU); ctx.fill();
+  // кабина
+  ctx.fillStyle = truckColor;
+  ctx.beginPath();
+  ctx.moveTo(-95, 10);
+  ctx.lineTo(-95, -15);
+  ctx.quadraticCurveTo(-90, -35, -70, -40);
+  ctx.lineTo(-30, -40);
+  ctx.quadraticCurveTo(-15, -40, -10, -20);
+  ctx.lineTo(-10, 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3; ctx.stroke();
+  // кузов (фургон)
+  ctx.fillStyle = S(truckColor, -10);
+  roundRect(ctx, -10, -50, 100, 60, 4); ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3; ctx.stroke();
+  // окно кабины
+  ctx.fillStyle = 'rgba(100,150,200,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(-28, -38);
+  ctx.quadraticCurveTo(-15, -38, -12, -22);
+  ctx.lineTo(-90, -22);
+  ctx.quadraticCurveTo(-88, -35, -70, -38);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 2; ctx.stroke();
+  // дверь кузова
+  ctx.strokeStyle = S(truckColor, -40); ctx.lineWidth = 2;
+  ctx.strokeRect(40, -45, 45, 50);
+  ctx.fillStyle = '#555';
+  ctx.fillRect(80, -20, 3, 8);
+  // фары
+  ctx.fillStyle = '#fff5c0';
+  ctx.shadowBlur = 8; ctx.shadowColor = '#fff5c0';
+  ctx.beginPath(); ctx.ellipse(-93, -5, 4, 6, 0, 0, TAU); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#c0392b';
+  ctx.beginPath(); ctx.ellipse(88, -5, 3, 6, 0, 0, TAU); ctx.fill();
+  // колёса
+  ctx.fillStyle = '#1a1a1a';
+  ctx.beginPath(); ctx.arc(-55, 25, 15, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(60, 25, 15, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#7f8c8d';
+  ctx.beginPath(); ctx.arc(-55, 25, 6, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(60, 25, 6, 0, TAU); ctx.fill();
+  ctx.strokeStyle = darkMetal; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(-55, 25, 19, Math.PI, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(60, 25, 19, Math.PI, 0); ctx.stroke();
+  break;
+}
   }
 
   // маркер этажа
