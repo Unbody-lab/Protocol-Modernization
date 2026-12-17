@@ -307,6 +307,15 @@
   /* Сезон 3 */
   .season-3-bg { background: url('img/3_Season.jpg') center/cover no-repeat, linear-gradient(135deg,#1a1025,#2a1540); }
   .season-3-bg .road-title { color: #d946ef; text-shadow: 0 0 5px #d946ef, 0 0 10px #d946ef, 0 0 20px #a855f7, 0 0 40px #a855f7, 0 0 80px #7e22ce; }
+
+ /* Сезон 4 */
+.season-4-bg { background: url('img/Season_4.jpg') center/cover no-repeat, linear-gradient(135deg,#0a1a0a,#1a2a1a); }
+.season-4-bg .road-title { 
+  color: #39ff14; 
+  text-shadow: 0 0 5px #39ff14, 0 0 10px #39ff14, 0 0 20px #22c55e, 0 0 40px #16a34a, 0 0 80px #15803d;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 6px;
+}
   
   .road-bg-image { width: 100%; height: 220px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
   
@@ -1512,6 +1521,53 @@
       <div class="road-node-icon" style="background-image:url('img/Ultra_Box.jpg');"></div>
       <div class="road-node-name">Ультрасундук</div>
       <div class="road-node-cost">2500 Сфер</div>
+    </div>
+  </div>
+</div>
+     <!-- Сезон 4 -->
+<div class="season-slide season-4-bg" id="season-4-slide">
+  <div class="road-bg-image">
+    <div class="road-title">4 СЕЗОН "КРАСНЫЙ КАМЕНЬ"</div>
+    <div class="road-progress-bar">
+      <div class="road-progress-fill" id="road-ui-progress-4"></div>
+      <div class="road-progress-text" id="road-ui-progress-text-4">0 / 5000</div>
+    </div>
+  </div>
+  <div class="road-track" id="season-4-track">
+    <div class="road-node" id="node-2800" onclick="claimReward(2800, 'Осколки', 300, 'img/Poop.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Poop.jpg');"></div>
+      <div class="road-node-name">300 Осколков</div>
+      <div class="road-node-cost">2800 Сфер</div>
+    </div>
+    <div class="road-node" id="node-3000" onclick="claimReward(3000, 'Дули', 800, 'img/Dul.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Dul.jpg');"></div>
+      <div class="road-node-name">800 Дулей</div>
+      <div class="road-node-cost">3000 Сфер</div>
+    </div>
+    <div class="road-node" id="node-3300" onclick="claimReward(3300, 'Ультрасундук', 3, 'img/Ultra_Box.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Ultra_Box.jpg');"></div>
+      <div class="road-node-name">Ультрасундук</div>
+      <div class="road-node-cost">3300 Сфер</div>
+    </div>
+    <div class="road-node" id="node-3600" onclick="claimReward(3600, 'Осколки', 400, 'img/Poop.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Poop.jpg');"></div>
+      <div class="road-node-name">400 Осколков</div>
+      <div class="road-node-cost">3600 Сфер</div>
+    </div>
+    <div class="road-node" id="node-4000" onclick="claimReward(4000, 'Дули', 1000, 'img/Dul.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Dul.jpg');"></div>
+      <div class="road-node-name">1000 Дулей</div>
+      <div class="road-node-cost">4000 Сфер</div>
+    </div>
+    <div class="road-node" id="node-4500" onclick="claimReward(4500, 'Охлосундук', 3, 'img/Ohlo_Box.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Ohlo_Box.jpg');"></div>
+      <div class="road-node-name">Охлосундук</div>
+      <div class="road-node-cost">4500 Сфер</div>
+    </div>
+    <div class="road-node" id="node-5000" onclick="claimReward(5000, 'Ультрасундук', 5, 'img/Ultra_Box.jpg')">
+      <div class="road-node-icon" style="background-image:url('img/Ultra_Box.jpg');"></div>
+      <div class="road-node-name">Ультрасундук</div>
+      <div class="road-node-cost">5000 Сфер</div>
     </div>
   </div>
 </div>
