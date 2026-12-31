@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protocol: Modernization — PRE-ALPHA 0.6.5</title>
+<title>Protocol: Modernization — PRE-ALPHA 0.7</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:#12161c;
@@ -622,7 +622,7 @@
   <div class="screen-bg"></div>
   <div id="start-logo">Protocol: Modernization<small>ПОБЕДИ В ГОРНОМ ТЕХНИКУМЕ</small></div>
   <button id="start-play-btn" onclick="goToLobby()">ИГРАТЬ</button>
-  <div id="start-version">PRE-ALPHA 0.6.5</div>
+  <div id="start-version">PRE-ALPHA 0.7</div>
 </div>
 
 <div id="lobby-screen" class="screen hidden">
@@ -5553,7 +5553,7 @@ function drawVersionBadge(){
   roundRect(ctx, x, y, w, h, 8); ctx.fill(); ctx.strokeStyle = 'rgba(90,140,180,0.4)'; ctx.lineWidth = 1.5;
   roundRect(ctx, x, y, w, h, 8); ctx.stroke(); ctx.textAlign = 'left'; ctx.font = 'bold 10px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(140,180,215,0.9)'; ctx.fillText('ВЕРСИЯ', x + 10, y + 12);
-  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#7ff0ff'; ctx.fillText('PRE-ALPHA 0.6.5', x + 10, y + 24);
+  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#7ff0ff'; ctx.fillText('PRE-ALPHA 0.7', x + 10, y + 24);
 }
 
 function render() {
