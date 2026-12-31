@@ -815,7 +815,7 @@
   <div class="fighter-card-icon"></div>
   <div class="fighter-card-name">L4G250</div>
 </div>
-    <<div class="fighter-card ivan" id="card-ivan" onclick="openHeroDetails('Ivan')">
+    <div class="fighter-card ivan" id="card-ivan" onclick="openHeroDetails('Ivan')">
     <div class="fighter-card-level" id="lvl-ivan">Ур. 1</div>
     <div class="fighter-card-icon"></div>
     <div class="fighter-card-name">Иван</div>
@@ -1724,6 +1724,34 @@
           <div class="shop-item-price">900 Дулей</div>
           <button onclick="buySkin('Dmitry','eggnuts',900)">КУПИТЬ</button>
         </div>
+       <div class="shop-item" id="skin-shop-vitya-ny">
+    <div class="shop-item-icon" style="background-image: url('img/Vitya_NY.jpg');"></div>
+    <div class="shop-item-name">🎄 Олень Витя</div>
+    <div class="shop-item-desc">Зелёно-красный свитер со снежинкой и оленьи рога</div>
+    <div class="shop-item-price">700 Дулей</div>
+    <button onclick="buySkin('Vitya', 'ny', 700)">КУПИТЬ</button>
+</div>
+<div class="shop-item" id="skin-shop-lesha-elf">
+    <div class="shop-item-icon" style="background-image: url('img/Lesha_Elf.jpg');"></div>
+    <div class="shop-item-name">🧝 Эльф Лёха</div>
+    <div class="shop-item-desc">Зелёный колпак, эльфийские уши, кидается подарками</div>
+    <div class="shop-item-price">700 Дулей</div>
+    <button onclick="buySkin('Lesha', 'elf', 700)">КУПИТЬ</button>
+</div>
+<div class="shop-item" id="skin-shop-fialka-sneg">
+    <div class="shop-item-icon" style="background-image: url('img/Fialka_Snegyrochka.jpg');"></div>
+    <div class="shop-item-name">❄️ Снегурочка Фиалка</div>
+    <div class="shop-item-desc">Голубая шуба и шапка Снегурочки</div>
+    <div class="shop-item-price">900 Дулей</div>
+    <button onclick="buySkin('Fialka', 'snegurochka', 900)">КУПИТЬ</button>
+</div>
+<div class="shop-item" id="skin-shop-vasilek-moroz">
+    <div class="shop-item-icon" style="background-image: url('img/Vasilek_Santa.jpg');"></div>
+    <div class="shop-item-name">🎅 Дед Мороз Василёк</div>
+    <div class="shop-item-desc">Красная шуба, борода, колпак и мешок с подарками</div>
+    <div class="shop-item-price">900 Дулей</div>
+    <button onclick="buySkin('Vasilek', 'moroz', 900)">КУПИТЬ</button>
+</div>
       </div>
 
       <div id="shop-tab-chests" class="shop-grid" style="display: none;">
@@ -2395,16 +2423,20 @@ window.claimReward = function(reqSferi, name, amount, iconUrl, isHero = false) {
 };
 
 function updateShopSkinsState() {
-  const skins = [
-    { id: 'skin-shop-vitya-sport', hero: 'Vitya', skin: 'sport' },
-    { id: 'skin-shop-vitya-golden', hero: 'Vitya', skin: 'golden' },
-    { id: 'skin-shop-lesha-volley', hero: 'Lesha', skin: 'volley' },
-    { id: 'skin-shop-fialka-princess', hero: 'Fialka', skin: 'princess' },
-    { id: 'skin-shop-vasilek-prince', hero: 'Vasilek', skin: 'prince' },
-    { id: 'skin-shop-artem-apothecary', hero: 'Artem', skin: 'apothecary' },
-    { id: 'skin-shop-artem-bartender', hero: 'Artem', skin: 'bartender' },
-    { id: 'skin-shop-dmitry-eggnuts', hero: 'Dmitry', skin: 'eggnuts' }
-  ];
+    const skins = [
+        { id: 'skin-shop-vitya-sport', hero: 'Vitya', skin: 'sport' },
+        { id: 'skin-shop-vitya-golden', hero: 'Vitya', skin: 'golden' },
+        { id: 'skin-shop-vitya-ny', hero: 'Vitya', skin: 'ny' },
+        { id: 'skin-shop-lesha-volley', hero: 'Lesha', skin: 'volley' },
+        { id: 'skin-shop-lesha-elf', hero: 'Lesha', skin: 'elf' },
+        { id: 'skin-shop-fialka-princess', hero: 'Fialka', skin: 'princess' },
+        { id: 'skin-shop-fialka-sneg', hero: 'Fialka', skin: 'snegurochka' },
+        { id: 'skin-shop-vasilek-prince', hero: 'Vasilek', skin: 'prince' },
+        { id: 'skin-shop-vasilek-moroz', hero: 'Vasilek', skin: 'moroz' },
+        { id: 'skin-shop-artem-apothecary', hero: 'Artem', skin: 'apothecary' },
+        { id: 'skin-shop-artem-bartender', hero: 'Artem', skin: 'bartender' },
+        { id: 'skin-shop-dmitry-eggnuts', hero: 'Dmitry', skin: 'eggnuts' }
+    ];
   
   skins.forEach(s => {
     const el = document.getElementById(s.id);
@@ -2832,20 +2864,20 @@ function updateLobbySelection() {
   disp.style.backgroundImage = `url('${dispIcon}')`; 
   name.textContent = heroName;
 
-  if (selectedHero === 'Vitya') { document.getElementById('card-vitya').classList.add('selected'); }
-  else if (selectedHero === 'Lesha') { document.getElementById('card-lesha').classList.add('selected'); }
-  else if (selectedHero === 'Fialka') { document.getElementById('card-fialka').classList.add('selected'); }
-  else if (selectedHero === 'Vasilek') { document.getElementById('card-vasilek').classList.add('selected'); }
-  else if (selectedHero === 'Dmitry') { document.getElementById('card-dmitry').classList.add('selected'); }
+if (selectedHero === 'Vitya') { document.getElementById('card-vitya').classList.add('selected'); }
+else if (selectedHero === 'Lesha') { document.getElementById('card-lesha').classList.add('selected'); }
+else if (selectedHero === 'Fialka') { document.getElementById('card-fialka').classList.add('selected'); }
+else if (selectedHero === 'Vasilek') { document.getElementById('card-vasilek').classList.add('selected'); }
+else if (selectedHero === 'Artem') { document.getElementById('card-artem').classList.add('selected'); }
+else if (selectedHero === 'Dmitry') { document.getElementById('card-dmitry').classList.add('selected'); }
 else if (selectedHero === 'L4G250') { document.getElementById('card-l4g250').classList.add('selected'); }
 else if (selectedHero === 'Ivan') { document.getElementById('card-ivan').classList.add('selected'); }
-else { document.getElementById('card-artem').classList.add('selected'); }
-  ['Vitya', 'Lesha', 'Fialka', 'Vasilek', 'Artem', 'Dmitry', 'L4G250'].forEach(h => {
+  ['Vitya', 'Lesha', 'Fialka', 'Vasilek', 'Artem', 'Dmitry', 'L4G250', 'Ivan'].forEach(h => {
     const sId = playerData.selectedSkins[h] || 'base';
-    const iconUrl = SKINS_CONFIG[h][sId] ? SKINS_CONFIG[h][sId].icon : `img/${h}.jpg`;
+    const iconUrl = SKINS_CONFIG[h] && SKINS_CONFIG[h][sId] ? SKINS_CONFIG[h][sId].icon : `img/${h}.jpg`;
     const cardIcon = document.querySelector(`#card-${h.toLowerCase()} .fighter-card-icon`);
     if (cardIcon) cardIcon.style.backgroundImage = `url('${iconUrl}')`;
-  });
+});
 }
 
 window.openModeModal = function(){
@@ -3838,8 +3870,19 @@ function update(dt) {
          }
        }
     } else if (player.type === 'Artem') {
-       // Стоит на месте
-    } else if (player.type === 'L4G250') {
+    // Стоит на месте
+} else if (player.type === 'Ivan') {
+    // Иван двигается во время ульты (спутник летает вокруг)
+    let mx = 0, my = 0;
+    if (keys['KeyD'] || keys['ArrowRight']) mx += 1; if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) my += 1; if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+    player.mvx = mx; player.mvy = my;
+    if (mx !== 0 || my !== 0) {
+        player.walkPhase += dt * 14; const len = Math.hypot(mx, my);
+        player.x += (mx/len) * player.spd * dt; player.y += (my/len) * player.spd * dt;
+        player.x = clamp(player.x, 20, WORLD_W - 20); player.y = clamp(player.y, 20, WORLD_H - 20);
+    } else player.walkPhase = 0;
+} else if (player.type === 'L4G250') {
        player.spinAngle = (player.spinAngle || 0) + dt * 18;
        let mx=0,my=0;
        if(keys['KeyD']||keys['ArrowRight'])mx++; if(keys['KeyA']||keys['ArrowLeft'])mx--;
